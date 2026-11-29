@@ -1,4 +1,4 @@
-import { type Query, type Riva } from '@softistx/riva';
+import { FRESH_FLOOR_MS, type Query, type Riva } from '@softistx/riva';
 
 // Held on the riva's slots: a request's pending fetches die with its riva.
 const SLOT = {};
@@ -144,7 +144,7 @@ function keep(
 	watchers.set(key, soon);
 	timer = sched.setTimeout(
 		free,
-		Math.min(def.options.gcTime ?? CAP_MS, CAP_MS),
+		Math.max(FRESH_FLOOR_MS, Math.min(def.options.gcTime ?? CAP_MS, CAP_MS)),
 	);
 	if (riva.queries.observers(def, vars) > 1) soon();
 }
