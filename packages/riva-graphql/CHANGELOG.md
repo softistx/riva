@@ -1,5 +1,13 @@
 # @softistx/riva-graphql
 
+## 0.12.1
+
+### Patch Changes
+
+- Updated dependencies [[`e867736`](https://github.com/softistx/riva/commit/e8677365c8045faaf541e78326135a21ac37eed8)]:
+  - @softistx/riva@0.12.1
+  - @softistx/riva-react@0.12.1
+
 ## 0.12.0
 
 ### Patch Changes
