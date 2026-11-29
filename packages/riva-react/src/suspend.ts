@@ -112,7 +112,7 @@ const CAP_MS = 300_000;
 
 /**
  * Holds a resolved watcher's release until `handoff`, or until the cap (the
- * entry's `gcTime`, at most `CAP_MS`) passes with nobody mounted, on riva's
+ * entry's `gcTime`, at most `CAP_MS` and at least `FRESH_FLOOR_MS`) passes with nobody mounted, on riva's
  * scheduler. The handoff releases one tick later, so a StrictMode cleanup
  * and resubscribe (observers dipping to the watcher alone) never closes the
  * stream. When the entry already has an observer besides the watcher (a

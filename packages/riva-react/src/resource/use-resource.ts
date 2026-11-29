@@ -28,7 +28,9 @@ export type IdleState = Extract<ResourceState<never>, { status: 'idle' }>;
 /**
  * The `staleTime` of a suspending fetch: the call's, else the definition's
  * (`def`), else the riva's default, but at least 1000 ms. An invalid duration
- * string throws `RIVA_DURATION`.
+ * string throws `RIVA_DURATION`. `useQuery` and `useCallResource` apply the
+ * floor themselves: call this only for a resource built in a direct
+ * `useResource` under Suspense.
  */
 export function suspenseStaleTime(
 	riva: Riva,

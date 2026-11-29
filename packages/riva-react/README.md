@@ -77,7 +77,7 @@ function Books({ first }: { first: number }) {
 }
 ```
 
-`useResource(key, make, { suspense?, keepPrevious? })` makes one resource per riva and key, as a discriminated state; `suspense: true` suspends and types it as success, and `suspenseStaleTime(riva, staleTime?, def?)` is the `staleTime` such a fetch should use (the call's, else the definition's `def`, else the riva's default, at least 1000 ms; an invalid duration string throws `RIVA_DURATION`). `useStableInput` returns `{ key, input, enabled }`; a function input is evaluated at each render (untracked) to derive the key, so it follows props, and the resource still tracks the signals it reads. A disabled hook never calls it. `useMutationHandle` returns the same `{ mutate, status, data, error, reset }` as every mutation hook; `mutate` and `reset` keep their identity across renders, so they are safe in effect dependencies. For adapter authors: `useCallResource(id, input, options, make)` is what `useGraphQL` and `useRest` share (stable key, `enabled`, `keepPrevious`, Suspense `staleTime`). [Guide](./docs/guide/resource.md).
+`useResource(key, make, { suspense?, keepPrevious? })` makes one resource per riva and key, as a discriminated state; `suspense: true` suspends and types it as success, and `suspenseStaleTime(riva, staleTime?, def?)` is the `staleTime` a direct `useResource` under Suspense should use (`useQuery` and `useCallResource` need nothing) (the call's, else the definition's `def`, else the riva's default, at least 1000 ms; an invalid duration string throws `RIVA_DURATION`). `useStableInput` returns `{ key, input, enabled }`; a function input is evaluated at each render (untracked) to derive the key, so it follows props, and the resource still tracks the signals it reads. A disabled hook never calls it. `useMutationHandle` returns the same `{ mutate, status, data, error, reset }` as every mutation hook; `mutate` and `reset` keep their identity across renders, so they are safe in effect dependencies. For adapter authors: `useCallResource(id, input, options, make)` is what `useGraphQL` and `useRest` share (stable key, `enabled`, `keepPrevious`, Suspense `staleTime`). [Guide](./docs/guide/resource.md).
 
 ## Signals and computeds
 
@@ -241,7 +241,7 @@ A hook never starts a fetch during a server render, except through `suspense: tr
 | `@softistx/riva-react/infinite` | `useInfiniteQuery` |
 | `@softistx/riva-react/entities` | `useFragment` |
 | `@softistx/riva-react/store` | `useStore` |
-| `@softistx/riva-react/resource` | `useResource`, `useCallResource`, `useMutationHandle`, `useStableInput`, `suspenseStaleTime` (the blocks the adapters' hooks are built on) |
+| `@softistx/riva-react/resource` | `useResource`, `useCallResource`, `useMutationHandle`, `useStableInput`, `suspenseStaleTime` (the blocks the adapters' hooks are built on; the last one only for a direct `useResource` under Suspense) |
 
 Types: `MutationResult` (what every mutation hook returns), `RivaProviderProps`, `SuspendedState` and `UseQueryOptions` (main entry), `InfiniteResult` and `UseInfiniteQueryOptions` (`/infinite`), `UseResourceOptions`, `CallResourceOptions`, `ResourceCall`, `StableInput` and `SuspendedState` (`/resource`; `MutationResult` is exported there too).
 
