@@ -54,7 +54,7 @@ GraphQL transport for riva over @softistx/graphql-client, with persisted ids and
 React adapter for riva: RivaProvider, hooks, Suspense and SSR support.
 
 - Entry points: `@softistx/riva-react`, `@softistx/riva-react/infinite`, `@softistx/riva-react/entities`, `@softistx/riva-react/resource`, `@softistx/riva-react/store`
-- Peers: `react` `^19.0.0`, `@softistx/riva` `^0.12.0`
+- Peers: `react` `^19.0.0`, `@softistx/riva` `^0.12.1`
 - Read first: `node_modules/@softistx/riva-react/README.md` (one example per section, links to the guides)
 - Shipped docs:
   - `node_modules/@softistx/riva-react/docs/README.md`: @softistx/riva-react docs
