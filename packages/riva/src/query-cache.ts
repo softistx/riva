@@ -137,6 +137,10 @@ export function createQueryCache(
 			armGc(c, e);
 		},
 
+		/** How many observers an entry has (0 for an unknown one); @internal */
+		observers: (def: AnyQuery, vars: unknown): number =>
+			c.entries.get(stableKey(def.id, vars))?.observers ?? 0,
+
 		/** Whether the entry was invalidated and not refetched since. @internal */
 		invalid: (def: AnyQuery, vars: unknown): boolean =>
 			c.entries.get(stableKey(def.id, vars))?.invalidated ?? false,

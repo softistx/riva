@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { createRiva, query } from '@softistx/riva';
+import { createRiva, FRESH_FLOOR_MS, query } from '@softistx/riva';
 import { liveQuery } from '@softistx/riva/rxjs';
 import { Observable, Subject } from 'rxjs';
 import { deferred, fakeScheduler, newRiva } from '../test/render';
@@ -73,7 +73,7 @@ function live(id: string, gcTime?: '1m' | number) {
 	const def = liveQuery<void, number>({
 		id,
 		retry: 0,
-		...(gcTime ? { gcTime } : {}),
+		...(gcTime === undefined ? {} : { gcTime }),
 		observe: () =>
 			new Observable<number>((sub) => {
 				const s = feed.subscribe(sub);
@@ -96,6 +96,21 @@ test('a component that never mounts releases the watcher at the entry gcTime, on
 	sched.advance(59_000);
 	expect(closed()).toBe(0);
 	sched.advance(2_000);
+	expect(closed()).toBe(1);
+});
+
+test('a gcTime of 0 does not close the stream before mount: the floor holds it, then releases it', async () => {
+	const sched = fakeScheduler();
+	const riva = createRiva({ scheduler: sched });
+	const { def, feed, closed } = live('suspend/floor', 0);
+	const p = suspend(riva, def, 'k', undefined);
+	feed.next(1);
+	await p;
+	sched.advance(0);
+	expect(closed()).toBe(0);
+	sched.advance(FRESH_FLOOR_MS - 1);
+	expect(closed()).toBe(0);
+	sched.advance(1);
 	expect(closed()).toBe(1);
 });
 

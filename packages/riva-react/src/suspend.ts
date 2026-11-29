@@ -1,4 +1,4 @@
-import { type Query, type Riva, stableKey } from '@softistx/riva';
+import { FRESH_FLOOR_MS, type Query, type Riva } from '@softistx/riva';
 
 // Held on the riva's slots: a request's pending fetches die with its riva.
 const SLOT = {};
@@ -112,7 +112,7 @@ const CAP_MS = 300_000;
 
 /**
  * Holds a resolved watcher's release until `handoff`, or until the cap (the
- * entry's `gcTime`, at most `CAP_MS`) passes with nobody mounted, on riva's
+ * entry's `gcTime`, at most `CAP_MS` and at least `FRESH_FLOOR_MS`) passes with nobody mounted, on riva's
  * scheduler. The handoff releases one tick later, so a StrictMode cleanup
  * and resubscribe (observers dipping to the watcher alone) never closes the
  * stream. When the entry already has an observer besides the watcher (a
@@ -144,12 +144,9 @@ function keep(
 	watchers.set(key, soon);
 	timer = sched.setTimeout(
 		free,
-		Math.min(def.options.gcTime ?? CAP_MS, CAP_MS),
+		Math.max(FRESH_FLOOR_MS, Math.min(def.options.gcTime ?? CAP_MS, CAP_MS)),
 	);
-	if (
-		(riva.queries.ctx.entries.get(stableKey(def.id, vars))?.observers ?? 0) > 1
-	)
-		soon();
+	if (riva.queries.observers(def, vars) > 1) soon();
 }
 
 // The errors a suspense hook threw, per riva: false until a later task arms them.

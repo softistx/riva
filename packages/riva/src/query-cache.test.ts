@@ -857,3 +857,17 @@ test('queries.missing pins a fetch only for stored data the cache cannot read', 
 	await flush();
 	expect(calls).toBe(3);
 });
+
+test('observers counts the live observers of an entry, 0 for an unknown one', () => {
+	const { riva } = setup();
+	const q = query<{ id: number }, number>({ id: 'obs', fetch: async () => 1 });
+	expect(riva.queries.observers(q, { id: 1 })).toBe(0);
+	const a = riva.subscribe(q, { id: 1 }, () => {});
+	const b = riva.subscribe(q, { id: 1 }, () => {});
+	expect(riva.queries.observers(q, { id: 1 })).toBe(2);
+	expect(riva.queries.observers(q, { id: 2 })).toBe(0);
+	a();
+	expect(riva.queries.observers(q, { id: 1 })).toBe(1);
+	b();
+	expect(riva.queries.observers(q, { id: 1 })).toBe(0);
+});
