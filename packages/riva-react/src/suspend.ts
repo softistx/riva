@@ -1,4 +1,4 @@
-import { type Query, type Riva, stableKey } from '@softistx/riva';
+import { type Query, type Riva } from '@softistx/riva';
 
 // Held on the riva's slots: a request's pending fetches die with its riva.
 const SLOT = {};
@@ -146,10 +146,7 @@ function keep(
 		free,
 		Math.min(def.options.gcTime ?? CAP_MS, CAP_MS),
 	);
-	if (
-		(riva.queries.ctx.entries.get(stableKey(def.id, vars))?.observers ?? 0) > 1
-	)
-		soon();
+	if (riva.queries.observers(def, vars) > 1) soon();
 }
 
 // The errors a suspense hook threw, per riva: false until a later task arms them.
