@@ -1,5 +1,13 @@
 # @softistx/riva-react
 
+## 0.12.1
+
+### Patch Changes
+
+- [#145](https://github.com/softistx/riva/pull/145) [`e867736`](https://github.com/softistx/riva/commit/e8677365c8045faaf541e78326135a21ac37eed8) Thanks [@SteveGT96](https://github.com/SteveGT96)! - A suspended query's watcher now waits at least 1 s before it is released, so a very short `gcTime` (0) no longer closes a live query's stream before the component mounts and reopens it.
+- Updated dependencies [[`e867736`](https://github.com/softistx/riva/commit/e8677365c8045faaf541e78326135a21ac37eed8)]:
+  - @softistx/riva@0.12.1
+
 ## 0.12.0
 
 ### Patch Changes
