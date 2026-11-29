@@ -29,6 +29,8 @@ export type IdleState = Extract<ResourceState<never>, { status: 'idle' }>;
  * The `staleTime` of a suspending fetch: the call's, else the definition's
  * (`def`), else the riva's default, but at least 1000 ms. An invalid duration
  * string throws `RIVA_DURATION`.
+ * @deprecated The hooks apply this floor themselves (`useQuery`, `useResource`
+ * and `useCallResource` under Suspense); nothing needs calling it.
  */
 export function suspenseStaleTime(
 	riva: Riva,
