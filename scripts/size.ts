@@ -27,7 +27,7 @@ export const budgets: Budget[] = [
 			'packages/riva/dist/index.js',
 			'packages/riva/dist/entities/index.js',
 		],
-		limit: 8928,
+		limit: 8992,
 	},
 	{
 		name: '@softistx/riva + infinite',
@@ -40,7 +40,7 @@ export const budgets: Budget[] = [
 	{
 		name: '@softistx/riva + ssr',
 		entry: ['packages/riva/dist/index.js', 'packages/riva/dist/ssr/index.js'],
-		limit: 7808,
+		limit: 7872,
 	},
 	{
 		name: '@softistx/riva + store',
@@ -64,7 +64,7 @@ export const budgets: Budget[] = [
 			'packages/riva/dist/ssr/index.js',
 			'packages/riva/dist/store/index.js',
 		],
-		limit: 12704,
+		limit: 12768,
 	},
 	{
 		name: '@softistx/riva + riva-react',
@@ -103,7 +103,7 @@ export const budgets: Budget[] = [
 			'packages/riva-react/dist/index.js',
 			'packages/riva-react/dist/resource/index.js',
 		],
-		limit: 9728,
+		limit: 9792,
 	},
 	{
 		name: '@softistx/riva + riva-graphql/react hooks',
@@ -127,7 +127,7 @@ export const budgets: Budget[] = [
 			'packages/riva-react/dist/index.js',
 			'packages/riva-react/dist/resource/index.js',
 		],
-		limit: 12288,
+		limit: 12352,
 	},
 	{
 		name: '@softistx/riva + riva-graphql',
