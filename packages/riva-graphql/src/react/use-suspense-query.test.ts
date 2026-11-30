@@ -12,7 +12,9 @@ import {
 } from '../../test/fixtures';
 import { deferred, flush, h, mount } from '../../test/render';
 import { toRivaError } from '../errors';
+import { query } from '../query';
 import { withGraphQL } from '../simple';
+import type { UseQueryOptions } from './use-query';
 import { useSuspenseQuery } from './use-suspense-query';
 
 class Boundary extends Component<{ children: ReactNode }, { error: unknown }> {
@@ -86,9 +88,38 @@ test('types: variables are checked and `enabled` is refused', () => {
 		useSuspenseQuery(VIEWER_QUERY, undefined, { enabled: false });
 		// @ts-expect-error `suspense` is implied
 		useSuspenseQuery(VIEWER_QUERY, undefined, { suspense: false });
+		const typed: UseQueryOptions = { enabled: false };
+		// @ts-expect-error `enabled` from a typed variable is refused too
+		useSuspenseQuery(VIEWER_QUERY, undefined, typed);
 		expectTypeOf(useSuspenseQuery(VIEWER_QUERY)).toEqualTypeOf<
+			SuspendedState<{ viewer: { id: string } }>
+		>();
+		expectTypeOf(useSuspenseQuery(query(VIEWER_QUERY))).toEqualTypeOf<
 			SuspendedState<{ viewer: { id: string } }>
 		>();
 	};
 	expect(typeof never).toBe('function');
+});
+
+test('useSuspenseQuery takes a query() definition and shares its entry', async () => {
+	const t = fakeTransport(async () => ({ viewer: { id: '7' } }));
+	const riva = createRiva({
+		defaults: { staleTime: '1m' },
+		graphql: withGraphQL(t),
+	});
+	const def = query(VIEWER_QUERY);
+	await def.ensure(riva);
+	function C() {
+		const s = useSuspenseQuery(def);
+		expectTypeOf(s.data).toEqualTypeOf<{ viewer: { id: string } }>();
+		return h('p', null, s.data.viewer.id);
+	}
+	const m = await mount(
+		h(Suspense, { fallback: h('p', null, 'wait') }, h(C)),
+		riva,
+	);
+	await flush();
+	expect(m.text()).toBe('7');
+	expect(t.calls).toHaveLength(1);
+	await m.unmount();
 });

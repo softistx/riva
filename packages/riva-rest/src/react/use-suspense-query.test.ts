@@ -10,8 +10,9 @@ import {
 	json,
 } from '../../test/fixtures';
 import { flush, h, mount } from '../../test/render';
+import { query } from '../query';
 import { withRest } from '../simple';
-import type { UseSuspenseQuery } from './types';
+import type { UseQueryOptions, UseSuspenseQuery } from './types';
 import { useSuspenseQuery } from './use-suspense-query';
 
 class Boundary extends Component<{ children: ReactNode }, { error: unknown }> {
@@ -84,8 +85,35 @@ test('types: useSuspenseQuery refuses `enabled` and `suspense`', () => {
 		hook('/health', undefined, { suspense: true });
 		// @ts-expect-error not a path of the spec
 		hook('/nope');
+		const typed: UseQueryOptions = { enabled: false };
+		// @ts-expect-error `enabled` from a typed variable is refused too
+		hook('/health', undefined, typed);
 		expectTypeOf(hook('/health').status).toEqualTypeOf<'success'>();
 		expectTypeOf(hook('/health').data).toEqualTypeOf<{ ok: boolean }>();
 	};
 	expect(typeof never).toBe('function');
+});
+
+test('useSuspenseQuery takes a query() definition and shares its entry', async () => {
+	const seen: string[] = [];
+	const api = apiOver(
+		httpWith(async (req) => {
+			const id = new URL(req.url).pathname.split('/')[2] ?? '';
+			seen.push(id);
+			return json({ id, number: `N${id}`, total: 10 } satisfies Invoice);
+		}),
+	);
+	const own = createRiva({ rest: withRest(api) });
+	const def = query(api, 'get /invoices/{id}');
+	function C() {
+		const s = useSuspenseQuery(def, { param: { id: '2' } });
+		expectTypeOf(s.status).toEqualTypeOf<'success'>();
+		expectTypeOf(s.data).toEqualTypeOf<Invoice>();
+		return h('p', null, s.data.id);
+	}
+	const m = await mount(h(Suspense, { fallback: 'wait' }, h(C)), own);
+	await flush();
+	expect(m.text()).toBe('2');
+	expect(seen).toEqual(['2']);
+	await m.unmount();
 });

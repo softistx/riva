@@ -29,6 +29,7 @@ export function useSuspenseQuery(
 		vars as never,
 		{
 			...options,
+			enabled: true,
 			suspense: true,
 		} as never,
 	) as never;
@@ -38,4 +39,4 @@ export function useSuspenseQuery(
 export type UseSuspenseQueryOptions = Omit<
 	UseQueryOptions,
 	'enabled' | 'suspense'
->;
+> & { enabled?: never; suspense?: never };

@@ -9,6 +9,7 @@ function useSuspenseQueryImpl(
 ) {
 	return (useQuery as unknown as (...a: unknown[]) => unknown)(target, input, {
 		...options,
+		enabled: true,
 		suspense: true,
 	});
 }

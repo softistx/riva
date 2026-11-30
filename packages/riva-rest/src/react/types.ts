@@ -83,7 +83,7 @@ export interface TypedUseQuery<
 export type UseSuspenseQueryOptions = Omit<
 	UseQueryOptions,
 	'enabled' | 'suspense'
->;
+> & { enabled?: never; suspense?: never };
 
 /** `useSuspenseQuery` over the registered spec: `useQuery` that suspends, its state is `success`. */
 export type TypedUseSuspenseQuery<
@@ -131,9 +131,9 @@ export interface UntypedUseQuery {
 }
 
 /** `useSuspenseQuery` with no spec: `Data` is what you expect back (a definition brings its own). */
-// biome-ignore lint/suspicious/noExplicitAny: matches any definition
 export type UntypedUseSuspenseQuery = <
 	Data = unknown,
+	// biome-ignore lint/suspicious/noExplicitAny: matches any definition
 	T extends string | Query<any, any> = string,
 >(
 	target: T,
