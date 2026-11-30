@@ -9,8 +9,11 @@ import { operationOf } from '../operation';
 import type { TargetData, TargetVars } from '../types';
 import { graphqlOf } from './graphql-of';
 
-export interface UseGraphQLOptions extends Omit<GraphQLQueryCall, 'signal'> {
-	/** Suspends until there is data, and throws an error to the nearest error boundary (a response with data and errors included). The state is then `success`. Default false. */
+export interface UseQueryOptions extends Omit<GraphQLQueryCall, 'signal'> {
+	/**
+	 * Suspends until there is data, and throws an error to the nearest error boundary (a response with data and errors included). The state is then `success`. Default false.
+	 * @deprecated Use `useSuspenseQuery`.
+	 */
 	suspense?: boolean;
 }
 
@@ -31,25 +34,25 @@ type SuspenseArgs<V, O> = [V] extends [Void]
  * data and errors is the `error` state with the partial `data`.
  */
 // biome-ignore lint/suspicious/noExplicitAny: matches any document or definition
-export function useGraphQL<T extends Doc<any, any> | Query<any, any>>(
+export function useQuery<T extends Doc<any, any> | Query<any, any>>(
 	target: T,
 	...args: SuspenseArgs<
 		TrackedInput<TargetVars<T>>,
-		Suspending<UseGraphQLOptions>
+		Suspending<UseQueryOptions>
 	>
 ): SuspendedState<TargetData<T>>;
 // biome-ignore lint/suspicious/noExplicitAny: matches any document or definition
-export function useGraphQL<T extends Doc<any, any> | Query<any, any>>(
+export function useQuery<T extends Doc<any, any> | Query<any, any>>(
 	target: T,
 	...args: VarsArgs<
 		TrackedInput<TargetVars<T>>,
-		[options?: UseGraphQLOptions & { suspense?: false }]
+		[options?: UseQueryOptions & { suspense?: false }]
 	>
 ): ResourceState<TargetData<T>>;
-export function useGraphQL(
+export function useQuery(
 	document: Doc<unknown, never> | Query<unknown, unknown>,
 	vars?: unknown,
-	options: UseGraphQLOptions = {},
+	options: UseQueryOptions = {},
 ): ResourceState<unknown> {
 	return useCallResource(
 		(document as { kind?: unknown }).kind === 'query'
@@ -65,3 +68,9 @@ export function useGraphQL(
 			) as never,
 	);
 }
+
+/** @deprecated Use `UseQueryOptions`. Removed in the next minor. */
+export type UseGraphQLOptions = UseQueryOptions;
+
+/** @deprecated Use `useQuery`. Removed in the next minor. */
+export const useGraphQL = useQuery;

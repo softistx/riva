@@ -15,14 +15,14 @@ import { graphqlOf } from './graphql-of';
  * The callbacks (`next`, `error`, `complete`) always call the latest ones of
  * the render.
  */
-export function useGraphQLSubscription<Data, Vars>(
+export function useSubscription<Data, Vars>(
 	document: Doc<Data, Vars>,
 	...args: VarsArgs<
 		TrackedInput<VarsOf<Vars>>,
 		[options?: GraphQLSubscribeCall<Data>]
 	>
 ): ResourceState<Data>;
-export function useGraphQLSubscription(
+export function useSubscription(
 	document: Doc<unknown, never>,
 	vars?: unknown,
 	options: GraphQLSubscribeCall<unknown> = {},
@@ -48,3 +48,6 @@ export function useGraphQLSubscription(
 		}),
 	);
 }
+
+/** @deprecated Use `useSubscription`. Removed in the next minor. */
+export const useGraphQLSubscription = useSubscription;
