@@ -1,5 +1,7 @@
-import type { Query, QueryState } from '@softistx/riva';
+import { type Query, type QueryState, stableKey } from '@softistx/riva';
+import { useRiva } from './context';
 import type { AnyQuery } from './query-state';
+import { retryOnReset, suspend } from './suspend';
 import { type QueryResult, type SuspendedState, useQuery } from './use-query';
 
 /** The state `useSuspenseQuery` returns: `success`, with its `data` defined. */
@@ -13,9 +15,9 @@ type Void = void | undefined;
 type Args<V> = [V] extends [Void] ? [vars?: V] : [vars: V];
 
 /**
- * `useQuery` that suspends while there is no data and throws an error with no
- * data to the nearest error boundary: the state is always `success`, `data` is
- * defined. It takes the variables only: no `enabled` (it is never idle) and no
+ * `useQuery` that suspends while there is no data and throws every error to
+ * the nearest error boundary, a failed refetch included (resetting the
+ * boundary retries it): the state is always `success`, `data` is defined. It takes the variables only: no `enabled` (it is never idle) and no
  * `suspense` (it is implied).
  */
 export function useSuspenseQuery<V, D, S extends QueryState<unknown>>(
@@ -26,7 +28,15 @@ export function useSuspenseQuery(
 	def: AnyQuery,
 	vars?: unknown,
 ): QueryResult<SuccessState<QueryState<unknown>>> {
-	return useQuery(def as Query<unknown, unknown>, vars, {
+	const riva = useRiva();
+	const result = useQuery(def as Query<unknown, unknown>, vars, {
 		suspense: true,
-	}) as QueryResult<SuccessState<QueryState<unknown>>>;
+	});
+	if (result.status === 'error') {
+		if (!retryOnReset(riva, result.error)) throw result.error;
+		// The boundary was reset: fetch again and wait for it.
+		(def.invalidate as (r: typeof riva, v: unknown) => void)(riva, vars);
+		throw suspend(riva, def, stableKey(def.id, vars), vars);
+	}
+	return result as QueryResult<SuccessState<QueryState<unknown>>>;
 }

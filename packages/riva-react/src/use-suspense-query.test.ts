@@ -76,3 +76,62 @@ test('types: `enabled` and `suspense` are refused', () => {
 	};
 	expect(typeof never).toBe('function');
 });
+
+test('a failed refetch with data from before goes to the boundary; a reset refetches', async () => {
+	let calls = 0;
+	const def = users('usq/refetch', async () => {
+		calls++;
+		if (calls === 2) throw new Error('boom');
+		return `v${calls}`;
+	});
+	let refetch: () => Promise<void> = async () => {};
+	function C() {
+		const q = useSuspenseQuery(def, { school: 's' });
+		refetch = q.refetch;
+		return h('p', null, q.data);
+	}
+	const riva = newRiva();
+	let resets = 0;
+	class Reset extends Component<{ children: ReactNode }, { error: unknown }> {
+		override state = { error: undefined as unknown };
+		static getDerivedStateFromError(error: unknown) {
+			return { error };
+		}
+		override render() {
+			return this.state.error
+				? h(
+						'button',
+						{
+							id: 'reset',
+							onClick: () => {
+								resets++;
+								this.setState({ error: undefined });
+							},
+						},
+						'caught',
+					)
+				: this.props.children;
+		}
+	}
+	const spy = console.error;
+	console.error = () => {};
+	try {
+		const m = await mount(
+			h(Reset, null, h(Suspense, { fallback: 'wait' }, h(C))),
+			riva,
+		);
+		await flush();
+		expect(m.text()).toBe('v1');
+		await flush(() => void refetch());
+		expect(m.text()).toBe('caught');
+		await flush(() =>
+			(m.container.querySelector('#reset') as HTMLElement).click(),
+		);
+		await flush();
+		expect(resets).toBe(1);
+		expect(m.text()).toBe('v3');
+		await m.unmount();
+	} finally {
+		console.error = spy;
+	}
+});
