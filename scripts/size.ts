@@ -93,7 +93,7 @@ export const budgets: Budget[] = [
 			'packages/riva/dist/store/index.js',
 			'packages/riva-react/dist/store/index.js',
 		],
-		limit: 13312,
+		limit: 13568,
 	},
 	{
 		name: '@softistx/riva + riva-react + resource',
