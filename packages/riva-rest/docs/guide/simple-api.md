@@ -86,4 +86,17 @@ A loader can also use a definition (`const def = query(api, 'get /invoices/{id}'
 
 When a setting must be shared by several call sites (polling, optimistic updates), use a definition: [Advanced: shared definitions](https://github.com/softistx/riva/blob/develop/packages/riva/docs/guide/shared-definitions.md).
 
+## Renamed hooks
+
+The hooks lost their protocol prefix; the old names stay as `@deprecated` aliases for one minor.
+
+```ts
+// before
+import { useRest, useRestMutation } from '@softistx/riva-rest/react';
+// after
+import { useQuery, useMutation } from '@softistx/riva-rest/react';
+```
+
+`useQuery(path, input, { suspense: true })` becomes `useSuspenseQuery(path, input)`.
+
 Problems: [troubleshooting](../troubleshooting.md).

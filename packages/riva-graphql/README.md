@@ -123,6 +123,13 @@ const books = useQuery(BOOKS_QUERY, { first }, { suspense: true }); // or useGra
 const books = useSuspenseQuery(BOOKS_QUERY, { first });
 ```
 
+Using two packages in one file: `useMutation` and `useQuery` exist in `@softistx/riva-react` and in this entry point, so alias one of them.
+
+```tsx
+import { useMutation as useDefMutation } from '@softistx/riva-react';
+import { useQuery, useMutation } from '@softistx/riva-graphql/react';
+```
+
 The mutation hook returns `{ mutate, status, data, error, reset }`, the same shape as `useMutation` of `@softistx/riva-react` and of the other adapter (type `MutationResult`). `mutate` and `reset` keep their identity across renders; to react to a result, read `status` and `data`:
 
 ```tsx

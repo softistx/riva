@@ -103,4 +103,17 @@ A loader can also use a definition (`const def = query(DOC)`): `await def.ensure
 
 When a setting must be shared by several call sites (polling, optimistic updates, infinite lists), use a definition: [Advanced: shared definitions](https://github.com/softistx/riva/blob/develop/packages/riva/docs/guide/shared-definitions.md).
 
+## Renamed hooks
+
+The hooks lost their protocol prefix; the old names stay as `@deprecated` aliases for one minor.
+
+```ts
+// before
+import { useGraphQL, useGraphQLMutation, useGraphQLSubscription } from '@softistx/riva-graphql/react';
+// after
+import { useQuery, useMutation, useSubscription } from '@softistx/riva-graphql/react';
+```
+
+`useQuery(DOC, vars, { suspense: true })` becomes `useSuspenseQuery(DOC, vars)`.
+
 Problems: [troubleshooting](../troubleshooting.md).

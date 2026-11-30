@@ -114,6 +114,13 @@ const book = useQuery('/books/{id}', { param: { id } }, { suspense: true }); // 
 const book = useSuspenseQuery('/books/{id}', { param: { id } });
 ```
 
+Using two packages in one file: `useQuery` and `useMutation` also exist in `@softistx/riva-react` and in the GraphQL adapter, so alias one of them.
+
+```tsx
+import { useMutation as useDefMutation } from '@softistx/riva-react';
+import { useQuery as useRestQuery } from '@softistx/riva-rest/react';
+```
+
 `useQuery` takes the path first (`useQuery('get', path)` is gone and throws `RIVA_DEFINITION`). The mutation hook returns `{ mutate, status, data, error, reset }`, the same shape as `useMutation` of `@softistx/riva-react` and of the other adapter (type `MutationResult`). `mutate` and `reset` keep their identity across renders; to react to a result, read `status` and `data`:
 
 ```tsx

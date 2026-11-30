@@ -121,3 +121,16 @@ const Child = memo(function Child() {
 ```ts
 const feed = useSubscription(BOOK_ADDED_SUBSCRIPTION, {}); // no suspense option
 ```
+
+## `Duplicate identifier 'useMutation'` / `Import declaration conflicts with local declaration of 'useQuery'`
+
+**When:** a file imports `useQuery` or `useMutation` from `@softistx/riva-react` and from `@softistx/riva-graphql/react` or `@softistx/riva-rest/react`.
+
+**Why:** the packages share the Apollo-style hook names, and one scope cannot hold two bindings of the same name.
+
+**Fix:** alias one import (or import the adapter's hook only where you use it).
+
+```ts
+import { useMutation as useDefMutation } from '@softistx/riva-react';
+import { useQuery as useRestQuery } from '@softistx/riva-rest/react';
+```
