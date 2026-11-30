@@ -8,6 +8,7 @@ test('the main entry exports the provider and the hooks, nothing from the opt-in
 		'useQuery',
 		'useRiva',
 		'useSignal',
+		'useSuspenseQuery',
 		'useValue',
 	]);
 });

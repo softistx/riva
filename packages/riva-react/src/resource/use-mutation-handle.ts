@@ -10,8 +10,8 @@ import {
 import { useRiva } from '../context';
 
 /**
- * What every mutation hook returns (`useMutation`, `useGraphQLMutation`,
- * `useRestMutation`): `mutate` and `reset` are stable across renders, `status`,
+ * What every mutation hook returns (riva-react, riva-graphql and riva-rest
+ * `useMutation`): `mutate` and `reset` are stable across renders, `status`,
  * `data` and `error` are the state of the last run (`idle` first).
  */
 export type MutationResult<
