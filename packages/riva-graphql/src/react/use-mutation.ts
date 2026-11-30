@@ -14,10 +14,13 @@ import { graphqlOf } from './graphql-of';
  * `mutate` and `reset` keep their identity across renders. Its options are `riva.graphql.mutation`'s
  * (`invalidates`).
  */
-export function useGraphQLMutation<Data, Vars>(
+export function useMutation<Data, Vars>(
 	document: Doc<Data, Vars>,
 ): MutationResult<VarsOf<Vars>, Data, GraphQLMutateCall> {
 	return useMutationHandle(operationOf(document).id, (riva) =>
 		graphqlOf(riva).mutation(document),
 	);
 }
+
+/** @deprecated Use `useMutation`. Removed in the next minor. */
+export const useGraphQLMutation = useMutation;

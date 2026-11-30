@@ -286,7 +286,7 @@ Code: `RIVA_DEFINITION` (`RivaError`), the rejection of `await riva.graphql.quer
 
 Code: `RIVA_DEFINITION` (`RivaError`).
 
-**When:** `useGraphQL`, `useGraphQLMutation` or `useGraphQLSubscription` ran under a `RivaProvider` whose riva was made without the extension.
+**When:** `useQuery`, `useMutation` or `useSubscription` ran under a `RivaProvider` whose riva was made without the extension.
 
 **Fix:**
 
@@ -296,11 +296,11 @@ const riva = createRiva({ graphql: withGraphQL(client) });
 
 A hook outside any provider throws the riva-react `No Riva in scope` error instead (see [riva-react's troubleshooting](https://github.com/softistx/riva/blob/develop/packages/riva-react/docs/troubleshooting.md)).
 
-## A loader's `ensure` and a `useGraphQL(DOC)` component fetch twice
+## A loader's `ensure` and a `useQuery(DOC)` component fetch twice
 
-**Why:** `query(DOC)` and `riva.graphql.query(DOC)` / `useGraphQL(DOC)` are two definitions on one riva, so they use separate cache entries (`graphql:<operation id>` for the simple call), and `invalidates: [DOC]` misses the hand-made one.
+**Why:** `query(DOC)` and `riva.graphql.query(DOC)` / `useQuery(DOC)` are two definitions on one riva, so they use separate cache entries (`graphql:<operation id>` for the simple call), and `invalidates: [DOC]` misses the hand-made one.
 
-**Fix:** pass the definition: `const def = query(DOC)`, then `await def.ensure(riva, vars)` in the loader and `useGraphQL(def, vars)` (or `riva.graphql.query(def, vars)`) in the component. The definition is used as is, so both read one entry, and `invalidates: [def]` marks it stale.
+**Fix:** pass the definition: `const def = query(DOC)`, then `await def.ensure(riva, vars)` in the loader and `useQuery(def, vars)` (or `riva.graphql.query(def, vars)`) in the component. The definition is used as is, so both read one entry, and `invalidates: [def]` marks it stale.
 
 ## `graphql` is not exported by `@softistx/riva-graphql`
 
@@ -317,14 +317,14 @@ const riva = createRiva({ graphql: withGraphQL(client) });
 if (error instanceof RivaGraphQLError) error.errors; // match with instanceof, or error.name === 'RivaGraphQLError'
 ```
 
-## `add` is not a function, or `isPending` is undefined, on `useGraphQLMutation`
+## `add` is not a function, or `isPending` is undefined, on `useMutation`
 
 **Why:** the hook returns `{ mutate, status, data, error, reset }`, not a callable, and has no `isPending`. `mutate` and `reset` are stable across renders.
 
 **Fix:**
 
 ```tsx
-const { mutate: add, status } = useGraphQLMutation(ADD_BOOK_MUTATION);
+const { mutate: add, status } = useMutation(ADD_BOOK_MUTATION);
 <button disabled={status === 'loading'} onClick={() => add({ title: 'Dune' })}>Add</button>;
 ```
 
@@ -340,9 +340,9 @@ const { mutate: add, status } = useGraphQLMutation(ADD_BOOK_MUTATION);
 
 **Fix:** show the rest as loading while `isFetching` is true (`dataState === 'streaming'` with `useQuery`).
 
-## `dataState` is undefined on `useGraphQL`
+## `dataState` is undefined on the adapter's `useQuery`
 
-**Why:** only `useQuery` and `riva.get` carry `dataState`. A resource (`useGraphQL`, `riva.graphql.query`) shows a stream as `success` with `isFetching: true`. A query with no `@defer` or `@stream` never has one either.
+**Why:** only `useQuery` of `@softistx/riva-react` and `riva.get` carry `dataState`. A resource (the adapter's `useQuery`, `riva.graphql.query`) shows a stream as `success` with `isFetching: true`. A query with no `@defer` or `@stream` never has one either.
 
 **Fix:** read `isFetching`, or define the query with `query(DOCUMENT)` and read it with `useQuery` from `@softistx/riva-react`.
 

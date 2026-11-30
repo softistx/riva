@@ -4,7 +4,7 @@ Read this first: every call (`riva.graphql.query`, the hooks) and every definiti
 
 ## What it is for
 
-`riva.graphql.query / mutation / subscribe`, `useGraphQL` and, for shared settings, `query()`, `mutation()` and `infinite()` take a `TypedDocumentNode` written with the client preset's `graphql()` function. Variables and data are inferred from it; you never annotate them.
+`riva.graphql.query / mutation / subscribe`, `useQuery` and, for shared settings, `query()`, `mutation()` and `infinite()` take a `TypedDocumentNode` written with the client preset's `graphql()` function. Variables and data are inferred from it; you never annotate them.
 
 ## Write the documents
 

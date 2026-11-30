@@ -258,7 +258,7 @@ Code: `RIVA_VALIDATION` (`RivaRequestError`, not retryable), from the `withRest(
 
 Code: `RIVA_DEFINITION` (`RivaError`).
 
-**When:** `useRest` or `useRestMutation` ran under a `RivaProvider` whose riva was made without the extension.
+**When:** `useQuery` or `useMutation` ran under a `RivaProvider` whose riva was made without the extension.
 
 **Fix:**
 
@@ -268,11 +268,11 @@ const riva = createRiva({ rest: withRest({ baseUrl: "https://api.example.com" })
 
 A hook outside any provider throws the riva-react `No Riva in scope` error instead.
 
-## A loader's `ensure` and a `useRest(path)` component fetch twice
+## A loader's `ensure` and a `useQuery(path)` component fetch twice
 
-**Why:** `query(api, route)` and `riva.rest.get(path)` / `useRest(path)` are two definitions on one riva, so they use separate cache entries (`rest:<method> <path>` for the simple call).
+**Why:** `query(api, route)` and `riva.rest.get(path)` / `useQuery(path)` are two definitions on one riva, so they use separate cache entries (`rest:<method> <path>` for the simple call).
 
-**Fix:** pass the definition: `const def = query(api, 'get /invoices/{id}')`, then `await def.ensure(riva, input)` in the loader and `useRest(def, input)` (or `riva.rest.get(def, input)`) in the component. The definition is used as is, so both read one entry, and `invalidates: [def]` marks it stale.
+**Fix:** pass the definition: `const def = query(api, 'get /invoices/{id}')`, then `await def.ensure(riva, input)` in the loader and `useQuery(def, input)` (or `riva.rest.get(def, input)`) in the component. The definition is used as is, so both read one entry, and `invalidates: [def]` marks it stale.
 
 ## `rest` is not exported by `@softistx/riva-rest`, or `rest.query` is not a function
 
@@ -290,37 +290,37 @@ const invoice = query(api, 'get /invoices/{id}'); // was rest.query(api, '…')
 const save = mutation(api, 'post /invoices'); // was rest.mutation(api, '…')
 ```
 
-## `riva-rest/react: useRest('get', path) is gone: call useRest(path).`
+## `riva-rest/react: useQuery('get', path) is gone: call useQuery(path).`
 
 Code: `RIVA_DEFINITION` (`RivaError`).
 
-**When:** a component still passes the method first, `useRest('get', '/books/{id}', input)`.
+**When:** a component still passes the method first, `useQuery('get', '/books/{id}', input)`.
 
-**Why:** `useRest` takes the path (or a query definition) first, like `riva.rest.get`; only GETs are read, so the method says nothing. The cache keys are unchanged.
+**Why:** `useQuery` takes the path (or a query definition) first, like `riva.rest.get`; only GETs are read, so the method says nothing. The cache keys are unchanged.
 
 **Fix:**
 
 ```tsx
-const book = useRest('/books/{id}', { param: { id } });
+const book = useQuery('/books/{id}', { param: { id } });
 ```
 
-## `riva-rest/react: useRest takes a path or a query definition.`
+## `riva-rest/react: useQuery takes a path or a query definition.`
 
 Code: `RIVA_DEFINITION` (`RivaError`).
 
-**When:** the first argument of `useRest` is neither a URL path string nor a query definition (a mutation definition, a route object, `undefined`).
+**When:** the first argument of `useQuery` is neither a URL path string nor a query definition (a mutation definition, a route object, `undefined`).
 
-**Why:** `useRest` reads GETs only. A mutation definition has no cache entry to read.
+**Why:** `useQuery` reads GETs only. A mutation definition has no cache entry to read.
 
 **Fix:** pass the path, or a `query(api, route)` definition; run a mutation definition with `useMutation(def)` from `@softistx/riva-react`.
 
 ```tsx
-const book = useRest('/books/{id}', { param: { id } });
+const book = useQuery('/books/{id}', { param: { id } });
 const { mutate } = useMutation(saveBook);
 ```
 
-## `save` is not a function on `useRestMutation`
+## `save` is not a function on `useMutation`
 
 **Why:** the hook returns `{ mutate, status, data, error, reset }`; `mutate` and `reset` are stable.
 
-**Fix:** `const { mutate: save } = useRestMutation('put', '/books/{id}');`
+**Fix:** `const { mutate: save } = useMutation('put', '/books/{id}');`

@@ -30,7 +30,7 @@ const books = riva.graphql.query(BOOKS_QUERY, { first: 10 }); // the same call, 
 books.state; // { status: 'idle' | 'loading' | 'success' | 'error', data, error, isFetching, placeholder }
 ```
 
-`@softistx/riva-rest` gives `riva.rest.get(path, input)` the same way, and the hooks live in the adapters (`useGraphQL` from `@softistx/riva-graphql/react`, `useRest` from `@softistx/riva-rest/react`), over `@softistx/riva-react`. The core holds what they stand on, below.
+`@softistx/riva-rest` gives `riva.rest.get(path, input)` the same way, and the hooks live in the adapters (`useQuery` from `@softistx/riva-graphql/react`, `useQuery` from `@softistx/riva-rest/react`), over `@softistx/riva-react`. The core holds what they stand on, below.
 
 | Import | Holds | Guide |
 | --- | --- | --- |

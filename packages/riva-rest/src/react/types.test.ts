@@ -10,14 +10,14 @@ import type { RestMutateCall } from '../calls';
 import type { RestInput } from '../simple';
 import type { MutationResult as ReexportedMutationResult } from './index';
 import type {
-	UntypedUseRest,
-	UntypedUseRestMutation,
-	UseRest,
-	UseRestMutation,
-	UseRestOptions,
+	UntypedUseMutation,
+	UntypedUseQuery,
+	UseMutation,
+	UseQuery,
+	UseQueryOptions,
 } from './types';
-import { useRest } from './use-rest';
-import { useRestMutation } from './use-rest-mutation';
+import { useMutation } from './use-mutation';
+import { useQuery } from './use-query';
 
 // What an application writes once to type the hooks by its spec.
 declare module './types' {
@@ -27,23 +27,23 @@ declare module './types' {
 	}
 }
 
-test('Register types useRest by the spec', () => {
-	const useRest = {} as UseRest;
-	expectTypeOf(useRest<'/invoices/{id}'>).toBeFunction();
-	const state = {} as ReturnType<typeof useRest<'/invoices/{id}'>>;
+test('Register types useQuery by the spec', () => {
+	const useQuery = {} as UseQuery;
+	expectTypeOf(useQuery<'/invoices/{id}'>).toBeFunction();
+	const state = {} as ReturnType<typeof useQuery<'/invoices/{id}'>>;
 	expectTypeOf(state).toEqualTypeOf<ResourceState<Invoice>>();
-	const suspended = {} as ReturnType<typeof useRest<'/health'>>;
+	const suspended = {} as ReturnType<typeof useQuery<'/health'>>;
 	expectTypeOf(suspended).toEqualTypeOf<ResourceState<{ ok: boolean }>>();
 	expectTypeOf<SuspendedState<Invoice>['data']>().toEqualTypeOf<Invoice>();
-	expectTypeOf<UseRestOptions['suspense']>().toEqualTypeOf<
+	expectTypeOf<UseQueryOptions['suspense']>().toEqualTypeOf<
 		boolean | undefined
 	>();
 	expect(true).toBe(true);
 });
 
-test('Register types useRestMutation by the spec', () => {
-	const useRestMutation = {} as UseRestMutation;
-	const hook = {} as ReturnType<typeof useRestMutation<'post', '/invoices'>>;
+test('Register types useMutation by the spec', () => {
+	const useMutation = {} as UseMutation;
+	const hook = {} as ReturnType<typeof useMutation<'post', '/invoices'>>;
 	expectTypeOf(hook).toEqualTypeOf<
 		MutationResult<
 			{ json: { number: string; total: number } },
@@ -56,20 +56,20 @@ test('Register types useRestMutation by the spec', () => {
 test('types: a wrong path or input is inferred from the arguments and refused', () => {
 	const never = () => {
 		// @ts-expect-error not a path of the spec
-		useRest('/nope');
+		useQuery('/nope');
 		// @ts-expect-error the method is gone
-		useRest('get', '/invoices/{id}');
+		useQuery('get', '/invoices/{id}');
 		// @ts-expect-error the method is gone
-		useRest('get', '/health');
+		useQuery('get', '/health');
 		// @ts-expect-error `id` is a string
-		useRest('/invoices/{id}', { param: { id: 1 } });
+		useQuery('/invoices/{id}', { param: { id: 1 } });
 		// @ts-expect-error the error is on the wrong param, not on the whole call
-		useRest('/invoices/{id}', { param: { nope: '1' } });
+		useQuery('/invoices/{id}', { param: { nope: '1' } });
 		// @ts-expect-error `enabled` is not available with `suspense`
-		useRest('/health', undefined, { suspense: true, enabled: false });
+		useQuery('/health', undefined, { suspense: true, enabled: false });
 		// @ts-expect-error not a path of the spec
-		useRestMutation('post', '/nope');
-		const { mutate: create } = useRestMutation('post', '/invoices');
+		useMutation('post', '/nope');
+		const { mutate: create } = useMutation('post', '/invoices');
 		// @ts-expect-error `total` is a number
 		create({ json: { number: 'X', total: 'ten' } });
 		// @ts-expect-error `json` is required
@@ -79,9 +79,9 @@ test('types: a wrong path or input is inferred from the arguments and refused', 
 	expect(typeof never).toBe('function');
 });
 
-test('useRest over a definition: typed untyped-form and suspense', () => {
+test('useQuery over a definition: typed untyped-form and suspense', () => {
 	const def = {} as Query<{ param: { id: string } }, Invoice>;
-	const untyped = {} as UntypedUseRest;
+	const untyped = {} as UntypedUseQuery;
 	const read = () => untyped(def, { param: { id: '1' } });
 	expectTypeOf(read).returns.toEqualTypeOf<ResourceState<Invoice>>();
 	const wrong = () =>
@@ -91,14 +91,14 @@ test('useRest over a definition: typed untyped-form and suspense', () => {
 	const suspended = () =>
 		untyped(def, { param: { id: '1' } }, { suspense: true });
 	expectTypeOf(suspended).returns.toEqualTypeOf<SuspendedState<Invoice>>();
-	const typed = {} as UseRest;
+	const typed = {} as UseQuery;
 	const typedSuspended = () =>
 		typed(def, { param: { id: '1' } }, { suspense: true });
 	expectTypeOf(typedSuspended).returns.toEqualTypeOf<SuspendedState<Invoice>>();
 });
 
 test('types: the untyped form refuses a leading method', () => {
-	const untyped = {} as UntypedUseRest;
+	const untyped = {} as UntypedUseQuery;
 	const never = () => {
 		// @ts-expect-error the method is gone
 		untyped('get', '/x');
@@ -107,7 +107,7 @@ test('types: the untyped form refuses a leading method', () => {
 });
 
 test('the untyped mutation hook defaults its input to RestInput', () => {
-	const untyped = {} as UntypedUseRestMutation;
+	const untyped = {} as UntypedUseMutation;
 	const hook = () => untyped('post', '/x');
 	expectTypeOf(hook).returns.toEqualTypeOf<
 		MutationResult<RestInput, unknown, RestMutateCall>

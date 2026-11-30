@@ -38,8 +38,8 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 
 // Component: the same call, as a hook
 function PatientList({ school }: { school: string }) {
-  const patients = useGraphQL(PATIENTS_QUERY, { school });
-  const { mutate: rename } = useGraphQLMutation(RENAME_PATIENT_MUTATION);
+  const patients = useQuery(PATIENTS_QUERY, { school });
+  const { mutate: rename } = useMutation(RENAME_PATIENT_MUTATION);
   if (patients.status !== "success") return null;
   return patients.data.patients.map((p) => <button key={p.id} onClick={() => rename({ id: p.id, name: "Ana" })}>{p.name}</button>);
 }
@@ -55,8 +55,8 @@ sites share (polling, optimistic updates, cursor pagination): see
 |---------|------|
 | `@softistx/riva` | Core: `createRiva`, signals, resources, the query and mutation engine, cache, pagination, optimistic layer, dehydrate and hydrate |
 | `@softistx/riva-react` | `RivaProvider`, `useRiva`, resource hooks, hooks over definitions, Suspense support |
-| `@softistx/riva-graphql` | `riva.graphql` over `@softistx/graphql-client`, `useGraphQL` hooks, persisted ids, allowlist codegen |
-| `@softistx/riva-rest` | `riva.rest` over `openapi-httpyz` or a plain base URL, `useRest` hooks |
+| `@softistx/riva-graphql` | `riva.graphql` over `@softistx/graphql-client`, `useQuery` hooks, persisted ids, allowlist codegen |
+| `@softistx/riva-rest` | `riva.rest` over `openapi-httpyz` or a plain base URL, `useQuery` hooks |
 | `@softistx/riva-react-router` | Per-request riva, ambient scope, SSR hydration and navigation merge, `/_data` route |
 
 ## Status

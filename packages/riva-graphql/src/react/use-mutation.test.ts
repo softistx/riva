@@ -12,8 +12,8 @@ import { flush, h, mount } from '../../test/render';
 import type { GraphQLMutateCall } from '../calls';
 import { withGraphQL } from '../simple';
 import type { MutationResult as ReexportedMutationResult } from './index';
-import { useGraphQL } from './use-graphql';
-import { useGraphQLMutation } from './use-graphql-mutation';
+import { useMutation } from './use-mutation';
+import { useQuery } from './use-query';
 
 test('idle, loading, success, reset; a call invalidates the observed query', async () => {
 	let n = 0;
@@ -30,8 +30,8 @@ test('idle, loading, success, reset; a call invalidates the observed query', asy
 	};
 	let shown = '';
 	function C() {
-		rename = useGraphQLMutation(RENAME_PATIENT_MUTATION) as never;
-		const v = useGraphQL(VIEWER_QUERY);
+		rename = useMutation(RENAME_PATIENT_MUTATION) as never;
+		const v = useQuery(VIEWER_QUERY);
 		shown = `${rename.status}:${v.data?.viewer.id}`;
 		return h('p', null, shown);
 	}
@@ -63,7 +63,7 @@ test('a failure rejects the call and lands in the state', async () => {
 	let rename!: (...a: unknown[]) => Promise<unknown>;
 	let status = '';
 	function C() {
-		const r = useGraphQLMutation(RENAME_PATIENT_MUTATION);
+		const r = useMutation(RENAME_PATIENT_MUTATION);
 		rename = r.mutate as never;
 		status = r.status;
 		return h('p', null, r.status);
@@ -78,7 +78,7 @@ test('a failure rejects the call and lands in the state', async () => {
 
 test('types: variables and data come from the document', () => {
 	const hook = {} as ReturnType<
-		typeof useGraphQLMutation<
+		typeof useMutation<
 			{ renamePatient: { id: string; name: string } },
 			{ id: string; name: string }
 		>
@@ -94,7 +94,7 @@ test('types: variables and data come from the document', () => {
 
 test('types: the input is inferred from the document', () => {
 	const never = () => {
-		const { mutate: rename } = useGraphQLMutation(RENAME_PATIENT_MUTATION);
+		const { mutate: rename } = useMutation(RENAME_PATIENT_MUTATION);
 		// @ts-expect-error `id` must be a string
 		rename({ id: 1, name: 'Z' });
 		// @ts-expect-error `nom` is not an input of the document

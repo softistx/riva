@@ -29,11 +29,11 @@ This is not the core's "No Riva in scope: read through riva.get(def)…" error, 
 
 ## A query fetches twice around Suspense
 
-**When:** you mount the same query once with `suspense: true` and once without (or under `Suspense` with `enabled` toggled), and the network shows a second request.
+**When:** you mount the same query once with `useSuspenseQuery` (or `suspense: true`) and once without (or under `Suspense` with `enabled` toggled), and the network shows a second request.
 
-**Why:** a `suspense: true` mount trusts what a Suspense render just fetched, whatever the query's `staleTime`: the hooks fetch with a `staleTime` of at least 1000 ms (the call's, else the query's own, else the riva's default; never below 1 s, so a definition's `staleTime` of 5 minutes is honoured). A mount without it follows the query's own `staleTime`, `0` by default, so it fetches stale data again.
+**Why:** a suspending mount trusts what a Suspense render just fetched, whatever the query's `staleTime`: the hooks fetch with a `staleTime` of at least 1000 ms (the call's, else the query's own, else the riva's default; never below 1 s, so a definition's `staleTime` of 5 minutes is honoured). A mount without it follows the query's own `staleTime`, `0` by default, so it fetches stale data again.
 
-**Fix:** give the query a `staleTime`, or use `suspense: true` on every reader of that query.
+**Fix:** give the query a `staleTime`, or use `useSuspenseQuery` on every reader of that query.
 
 ```ts
 const patients = query({ id: 'patients', staleTime: '30s', fetch });
@@ -56,7 +56,7 @@ function Rename({ id, name }: { id: string; name: string }) {
 
 ## `isPending` is gone: read `status`
 
-**When:** `useMutation` (or `useGraphQLMutation`, `useRestMutation`) no longer returns `isPending`, and `disabled={isPending}` is `undefined` or a type error.
+**When:** `useMutation` (of any package) no longer returns `isPending`, and `disabled={isPending}` is `undefined` or a type error.
 
 **Why:** `status` is the one source of truth; `isPending` only repeated `status === 'loading'`.
 
@@ -71,12 +71,12 @@ const { mutate, status } = useMutation(rename);
 
 **When:** a mutation hook result is no longer callable (`add(vars)` is not a function).
 
-**Why:** `useGraphQLMutation`, `useRestMutation` and `useMutation` all return `{ mutate, status, data, error, reset }`. `mutate` and `reset` keep their identity across renders, so they are safe in effect and memo dependencies. The handle of `riva.graphql.mutation()` and `riva.rest.mutation()` stays callable.
+**Why:** the `useMutation` of riva-react, riva-graphql and riva-rest all return `{ mutate, status, data, error, reset }`. `mutate` and `reset` keep their identity across renders, so they are safe in effect and memo dependencies. The handle of `riva.graphql.mutation()` and `riva.rest.mutation()` stays callable.
 
 **Fix:**
 
 ```tsx
-const { mutate: save, status } = useGraphQLMutation(ADD_BOOK_MUTATION);
+const { mutate: save, status } = useMutation(ADD_BOOK_MUTATION);
 await save({ title: 'Dune' }, { invalidates: [BOOKS_QUERY] });
 ```
 
@@ -119,5 +119,18 @@ const Child = memo(function Child() {
 **Fix:** read it without `suspense`.
 
 ```ts
-const feed = useGraphQLSubscription(BOOK_ADDED_SUBSCRIPTION, {}); // no suspense option
+const feed = useSubscription(BOOK_ADDED_SUBSCRIPTION, {}); // no suspense option
+```
+
+## `Duplicate identifier 'useMutation'` / `Import declaration conflicts with local declaration of 'useQuery'`
+
+**When:** a file imports `useQuery` or `useMutation` from `@softistx/riva-react` and from `@softistx/riva-graphql/react` or `@softistx/riva-rest/react`.
+
+**Why:** the packages share the Apollo-style hook names, and one scope cannot hold two bindings of the same name.
+
+**Fix:** alias one import (or import the adapter's hook only where you use it).
+
+```ts
+import { useMutation as useDefMutation } from '@softistx/riva-react';
+import { useQuery as useRestQuery } from '@softistx/riva-rest/react';
 ```

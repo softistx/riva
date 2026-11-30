@@ -76,7 +76,7 @@ Await the data in the loader, read it with a hook in the component:
 ```tsx
 // app/patients.tsx
 import { riva, rivaOf } from '@softistx/riva-react-router';
-import { useGraphQL } from '@softistx/riva-graphql/react';
+import { useQuery } from '@softistx/riva-graphql/react';
 import { PATIENTS_QUERY } from './graphql'; // schematic: your document
 import type { Route } from './+types/patients';
 
@@ -86,13 +86,13 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 }
 
 export default function Patients({ params }: Route.ComponentProps) {
-	const patients = useGraphQL(PATIENTS_QUERY, { school: params.school });
+	const patients = useQuery(PATIENTS_QUERY, { school: params.school });
 	if (patients.status !== 'success') return null;
 	return <ul>{patients.data.patients.map((p) => <li key={p.id}>{p.name}</li>)}</ul>;
 }
 ```
 
-For REST it is `await rivaOf(context).rest.get('/patients/{id}', { param: { id: params.id } })` and `useRest` from `@softistx/riva-rest/react`. `rivaOf` and `riva` are for server loaders and actions only; return `riva(context)` from every loader that needs it: each snapshot key is sent once per request, so a later call carries only what is new or changed. [Guide](./docs/guide/loader.md), [limits](./docs/guide/loader.md#limits).
+For REST it is `await rivaOf(context).rest.get('/patients/{id}', { param: { id: params.id } })` and `useQuery` from `@softistx/riva-rest/react`. `rivaOf` and `riva` are for server loaders and actions only; return `riva(context)` from every loader that needs it: each snapshot key is sent once per request, so a later call carries only what is new or changed. [Guide](./docs/guide/loader.md), [limits](./docs/guide/loader.md#limits).
 
 ## The `/_data` route
 
@@ -122,13 +122,13 @@ For REST, add `operations(api)` from `@softistx/riva-rest/server` to `sources`. 
 
 ```tsx
 // app/patients.tsx
-import { useGraphQL, useGraphQLMutation } from '@softistx/riva-graphql/react';
+import { useQuery, useMutation } from '@softistx/riva-graphql/react';
 import { revalidate } from '@softistx/riva-react-router';
 import { PATIENTS_QUERY, RENAME_PATIENT_MUTATION } from './graphql'; // schematic: your documents
 
 export default function Patients({ params }: { params: { school: string } }) {
-	const patients = useGraphQL(PATIENTS_QUERY, { school: params.school });
-	const { mutate: rename } = useGraphQLMutation(RENAME_PATIENT_MUTATION);
+	const patients = useQuery(PATIENTS_QUERY, { school: params.school });
+	const { mutate: rename } = useMutation(RENAME_PATIENT_MUTATION);
 	if (patients.status !== 'success') return null;
 	return (
 		<ul>

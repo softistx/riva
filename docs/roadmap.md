@@ -24,6 +24,7 @@ Nothing yet.
 
 ## Shipped
 
+- **Apollo-style hook names** — `useQuery`, `useMutation`, `useSubscription` and a separate `useSuspenseQuery` in the GraphQL and REST adapters (0.13); the `useGraphQL*` and `useRest*` names and the `suspense: true` option stay deprecated for one minor. [#148](https://github.com/softistx/riva/issues/148)
 Landed in `develop`; released from 0.1.0 on, the simple API in the next minor release.
 
 - RxJS interop (0.11.0): `@softistx/riva/rxjs`, with `rxjs` ^7.8 as an optional peer. `toObservable` and `data$` turn states, queries and mutation handles into Observables; `liveQuery` makes a stream a keyed, cached, SSR-able query; `connect(riva, state, obs$)` feeds a state from an Observable. [#117](https://github.com/softistx/riva/issues/117)
@@ -33,8 +34,8 @@ Landed in `develop`; released from 0.1.0 on, the simple API in the next minor re
 - One entity store for GraphQL and REST: `normalized()`, `restEntities()` and `entities()` policies on one riva share its store, their `keys` merged per type. [#25](https://github.com/softistx/riva/issues/25)
 - Each snapshot key emitted once per request: every loader may return `riva(context)`, and a later call of a request carries only the entries and signals not sent yet or changed since. [#36](https://github.com/softistx/riva/issues/36)
 - Suspense error-boundary reset: resetting the error boundary of a failed Suspense query or resource retries it by itself, with no `onReset` workaround. [#19](https://github.com/softistx/riva/issues/19)
-- Settled public names for 1.0: the extensions `withGraphQL` and `withRest`, the error `RivaGraphQLError`, call types that name their protocol (`GraphQLQueryCall`, `RestQueryCall`, …), one `TrackedInput`, one mutation-hook shape (`{ mutate, status, data, error, reset }` with a stable `mutate` and `reset`) and a path-first `useRest(path)`. No deprecated aliases.
-- The simple API: one `createRiva({ graphql: withGraphQL(client), rest: withRest(api) })`, then `riva.graphql.query / mutation / subscribe` and `riva.rest.get / mutation` with derived keys, per-call options and `invalidates`, and hooks per namespace (`useGraphQL`, `useGraphQLMutation`, `useGraphQLSubscription`, `useRest`, `useRestMutation`).
+- Settled public names for 1.0: the extensions `withGraphQL` and `withRest`, the error `RivaGraphQLError`, call types that name their protocol (`GraphQLQueryCall`, `RestQueryCall`, …), one `TrackedInput`, one mutation-hook shape (`{ mutate, status, data, error, reset }` with a stable `mutate` and `reset`) and a path-first `useRest(path)`. No deprecated aliases (the hooks were renamed `useQuery`, `useMutation` and `useSubscription` in 0.13, the old names being deprecated aliases).
+- The simple API: one `createRiva({ graphql: withGraphQL(client), rest: withRest(api) })`, then `riva.graphql.query / mutation / subscribe` and `riva.rest.get / mutation` with derived keys, per-call options and `invalidates`, and hooks per namespace (`useGraphQL`, `useGraphQLMutation`, `useGraphQLSubscription`, `useRest`, `useRestMutation`; renamed `useQuery`/`useMutation`/`useSubscription` in 0.13, the old names deprecated aliases).
 - Reactive resources: tracked variables, an `enabled` option, built-in `idle / loading / success / error` states, previous data kept as a placeholder while the key changes, awaitable on the server, and mutation handles with their own state.
 - A monorepo of five packages that build, typecheck and test, with docs.
 - Signals, computeds and effects with automatic dependency tracking, values held per riva, and a clear error when a server read has no riva in scope.

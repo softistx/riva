@@ -14,3 +14,7 @@ export {
 	useQuery,
 } from './use-query';
 export { useSignal, useValue } from './use-signal';
+export {
+	type SuccessState,
+	useSuspenseQuery,
+} from './use-suspense-query';

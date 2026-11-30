@@ -9,7 +9,7 @@ import { fakeTransport } from '../../test/fixtures';
 import { flush, h, mount } from '../../test/render';
 import { withGraphQL } from '../simple';
 import type { GraphQLTransport } from '../transport';
-import { useGraphQLSubscription } from './use-graphql-subscription';
+import { useSubscription } from './use-subscription';
 
 const SUB = parse(
 	'subscription PatientRenamed($school: ID!) { patientRenamed(school: $school) { id name } }',
@@ -62,7 +62,7 @@ test('loading until the first message, then the last one; unmount closes the str
 	const riva = createRiva({ graphql: withGraphQL(s.source) });
 	const nexts: string[] = [];
 	function C() {
-		const st = useGraphQLSubscription(
+		const st = useSubscription(
 			SUB,
 			{ school: 'a' },
 			{
@@ -89,7 +89,7 @@ test('changed variables restart it; enabled false opens nothing', async () => {
 	const s = streaming();
 	const riva = createRiva({ graphql: withGraphQL(s.source) });
 	function C({ school, on }: { school: string; on: boolean }) {
-		const st = useGraphQLSubscription(SUB, { school }, { enabled: on });
+		const st = useSubscription(SUB, { school }, { enabled: on });
 		return h('p', null, st.status);
 	}
 	const m = await mount(h(C, { school: 'a', on: false }), riva);
@@ -109,7 +109,7 @@ test('tracked variables restart it', async () => {
 	const riva = createRiva({ graphql: withGraphQL(s.source) });
 	const school = signal('a');
 	function C() {
-		useGraphQLSubscription(SUB, () => ({ school: riva.get(school) }));
+		useSubscription(SUB, () => ({ school: riva.get(school) }));
 		return null;
 	}
 	const m = await mount(h(C), riva);
@@ -121,7 +121,7 @@ test('tracked variables restart it', async () => {
 
 test('types: data comes from the document', () => {
 	const st = {} as ReturnType<
-		typeof useGraphQLSubscription<
+		typeof useSubscription<
 			{ patientRenamed: { id: string; name: string } },
 			{ school: string }
 		>

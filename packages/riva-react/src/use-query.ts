@@ -6,7 +6,10 @@ import { retryOnReset, suspend } from './suspend';
 export interface UseQueryOptions {
 	/** `false` observes nothing and reads `idle`. Default true. */
 	enabled?: boolean;
-	/** Suspends while there is no data, and throws an error with no data to the nearest error boundary. Default false. */
+	/**
+	 * Suspends while there is no data, and throws an error with no data to the nearest error boundary. Default false.
+	 * @deprecated Use `useSuspenseQuery`.
+	 */
 	suspense?: boolean;
 }
 

@@ -19,7 +19,7 @@ import { deferred, flush, h, mount } from '../../test/render';
 import { RivaGraphQLError, toRivaError } from '../errors';
 import { query } from '../query';
 import { withGraphQL } from '../simple';
-import { type UseGraphQLOptions, useGraphQL } from './use-graphql';
+import { type UseQueryOptions, useQuery } from './use-query';
 
 const refused = toRivaError(new ApiError([{ message: 'No' }], undefined, 400));
 const viewer = (id = '1') => ({ viewer: { id } });
@@ -46,7 +46,7 @@ test('goes loading then success', async () => {
 	});
 	const riva = createRiva({ graphql: withGraphQL(t) });
 	function C() {
-		const s = useGraphQL(VIEWER_QUERY);
+		const s = useQuery(VIEWER_QUERY);
 		return h('p', null, show(s));
 	}
 	const m = await mount(h(C), riva);
@@ -70,7 +70,7 @@ test('an error lands in the state; a partial result keeps its data', async () =>
 	});
 	let seen!: ResourceState<unknown>;
 	function C() {
-		seen = useGraphQL(VIEWER_QUERY);
+		seen = useQuery(VIEWER_QUERY);
 		return h('p', null, seen.status);
 	}
 	const m = await mount(h(C), riva);
@@ -99,7 +99,7 @@ test('enabled false is idle, calls neither the variables function nor the transp
 	const riva = createRiva({ graphql: withGraphQL(t) });
 	let evaluated = 0;
 	function C({ on }: { on: boolean }) {
-		const s = useGraphQL(
+		const s = useQuery(
 			PATIENTS_QUERY,
 			() => {
 				evaluated++;
@@ -131,8 +131,7 @@ test('a tracked enabled function toggles the fetch', async () => {
 		return h(
 			'p',
 			null,
-			useGraphQL(VIEWER_QUERY, undefined, { enabled: () => riva.get(on) })
-				.status,
+			useQuery(VIEWER_QUERY, undefined, { enabled: () => riva.get(on) }).status,
 		);
 	}
 	const m = await mount(h(C), riva);
@@ -151,7 +150,7 @@ test('a variables function follows props without suspense', async () => {
 	}));
 	const riva = createRiva({ graphql: withGraphQL(t) });
 	function C({ school }: { school: string }) {
-		const s = useGraphQL(PATIENTS_QUERY, () => ({ school }));
+		const s = useQuery(PATIENTS_QUERY, () => ({ school }));
 		return h('p', null, show(s));
 	}
 	const m = await mount(h(C, { school: 'a' }), riva);
@@ -181,9 +180,9 @@ test('new variables refetch and keep the previous data as a placeholder', async 
 		opts,
 	}: {
 		school: string;
-		opts?: UseGraphQLOptions & { suspense?: false };
+		opts?: UseQueryOptions & { suspense?: false };
 	}) {
-		return h('p', null, show(useGraphQL(PATIENTS_QUERY, { school }, opts)));
+		return h('p', null, show(useQuery(PATIENTS_QUERY, { school }, opts)));
 	}
 	const m = await mount(h(C, { school: 'a' }), riva);
 	await flush(() => gates.get('a')?.());
@@ -204,7 +203,7 @@ test('inline equal variables do not refetch', async () => {
 	const t = fakeTransport(() => viewer());
 	const riva = createRiva({ graphql: withGraphQL(t) });
 	function C() {
-		return h('p', null, useGraphQL(PATIENTS_QUERY, { school: 's' }).status);
+		return h('p', null, useQuery(PATIENTS_QUERY, { school: 's' }).status);
 	}
 	const m = await mount(h(C), riva);
 	await flush();
@@ -222,7 +221,7 @@ test('suspense waits for the data and the state is success', async () => {
 	});
 	const riva = createRiva({ graphql: withGraphQL(t) });
 	function C() {
-		const s = useGraphQL(VIEWER_QUERY, undefined, { suspense: true });
+		const s = useQuery(VIEWER_QUERY, undefined, { suspense: true });
 		expectTypeOf(s.status).toEqualTypeOf<'success'>();
 		expectTypeOf(s.data).toEqualTypeOf<{ viewer: { id: string } }>();
 		return h('p', null, s.data.viewer.id);
@@ -248,7 +247,7 @@ test('suspense throws a failure to the error boundary', async () => {
 		),
 	});
 	function C() {
-		useGraphQL(VIEWER_QUERY, undefined, { suspense: true });
+		useQuery(VIEWER_QUERY, undefined, { suspense: true });
 		return null;
 	}
 	const spy = console.error;
@@ -268,7 +267,7 @@ test('suspense throws a failure to the error boundary', async () => {
 
 test('without a graphql extension it throws a RIVA_DEFINITION error saying how to install it', async () => {
 	function C() {
-		useGraphQL(VIEWER_QUERY);
+		useQuery(VIEWER_QUERY);
 		return null;
 	}
 	const spy = console.error;
@@ -292,7 +291,7 @@ test('SSR: a render shows what the loader fetched and a client mount does not re
 		return h(
 			'p',
 			null,
-			show(useGraphQL(VIEWER_QUERY, undefined, { suspense: true })),
+			show(useQuery(VIEWER_QUERY, undefined, { suspense: true })),
 		);
 	}
 	const stream = await renderToReadableStream(
@@ -326,7 +325,7 @@ test('SSR: a render shows what the loader fetched and a client mount does not re
 });
 
 test('types: data comes from the document', () => {
-	const read = () => useGraphQL(VIEWER_QUERY);
+	const read = () => useQuery(VIEWER_QUERY);
 	expectTypeOf(read).returns.toEqualTypeOf<
 		ResourceState<{ viewer: { id: string } }>
 	>();
@@ -337,7 +336,7 @@ test('a signal input that changes fetches the new variables exactly once, withou
 	const riva = createRiva({ graphql: withGraphQL(t) });
 	const vars = signal({ school: 'a' });
 	function C() {
-		return h('p', null, show(useGraphQL(PATIENTS_QUERY, vars)));
+		return h('p', null, show(useQuery(PATIENTS_QUERY, vars)));
 	}
 	const m = await mount(h(C), riva);
 	await flush();
@@ -361,7 +360,7 @@ test('SSR lifecycle: a server fetch, dehydrate and hydrate leave the client moun
 	const clientRiva = createRiva({ defaults, graphql: withGraphQL(client) });
 	hydrate(clientRiva, snapshot);
 	function C() {
-		return h('p', null, show(useGraphQL(VIEWER_QUERY)));
+		return h('p', null, show(useQuery(VIEWER_QUERY)));
 	}
 	const m = await mount(h(C), clientRiva);
 	await flush();
@@ -374,13 +373,13 @@ test('SSR lifecycle: a server fetch, dehydrate and hydrate leave the client moun
 test('types: wrong variables and a wrong `enabled` with suspense are errors', () => {
 	const never = () => {
 		// @ts-expect-error `schol` is not a variable of the document
-		useGraphQL(PATIENTS_QUERY, { schol: 'x' });
+		useQuery(PATIENTS_QUERY, { schol: 'x' });
 		// @ts-expect-error `school` is a string
-		useGraphQL(PATIENTS_QUERY, { school: 1 });
+		useQuery(PATIENTS_QUERY, { school: 1 });
 		// @ts-expect-error `enabled` is not available with `suspense`
-		useGraphQL(VIEWER_QUERY, undefined, { suspense: true, enabled: false });
+		useQuery(VIEWER_QUERY, undefined, { suspense: true, enabled: false });
 		expectTypeOf(
-			useGraphQL(VIEWER_QUERY, undefined, { suspense: true }),
+			useQuery(VIEWER_QUERY, undefined, { suspense: true }),
 		).toEqualTypeOf<SuspendedState<{ viewer: { id: string } }>>();
 	};
 	expect(typeof never).toBe('function');
@@ -395,7 +394,7 @@ test('a definition shares its entry with a loader ensure', async () => {
 	const def = query(VIEWER_QUERY);
 	await def.ensure(riva);
 	function C() {
-		const s = useGraphQL(def);
+		const s = useQuery(def);
 		expectTypeOf(s).toEqualTypeOf<ResourceState<{ viewer: { id: string } }>>();
 		return h('p', null, show(s));
 	}
@@ -414,11 +413,7 @@ test('a definition and a document of one operation keep their own entries', asyn
 	const def = query(VIEWER_QUERY);
 	await def.ensure(riva);
 	function C({ useDef }: { useDef: boolean }) {
-		return h(
-			'p',
-			null,
-			show(useDef ? useGraphQL(def) : useGraphQL(VIEWER_QUERY)),
-		);
+		return h('p', null, show(useDef ? useQuery(def) : useQuery(VIEWER_QUERY)));
 	}
 	const m = await mount(h(C, { useDef: false }), riva);
 	expect(t.calls).toHaveLength(2);

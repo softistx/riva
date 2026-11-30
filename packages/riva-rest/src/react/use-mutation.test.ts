@@ -12,8 +12,8 @@ import {
 import { flush, h, mount } from '../../test/render';
 import type { RestMutateCall } from '../calls';
 import { withRest } from '../simple';
-import { useRest } from './use-rest';
-import { useRestMutation } from './use-rest-mutation';
+import { useMutation } from './use-mutation';
+import { useQuery } from './use-query';
 
 function setup() {
 	let n = 0;
@@ -40,10 +40,10 @@ test('idle, loading, success, reset; invalidates refetches the observed GET', as
 	let create!: (...a: unknown[]) => Promise<unknown>;
 	let hook!: { status: string; data: unknown; reset(): void };
 	function C() {
-		const r = useRestMutation('post', '/invoices');
+		const r = useMutation('post', '/invoices');
 		hook = r as never;
 		create = r.mutate as never;
-		const list = useRest('/invoices', {});
+		const list = useQuery('/invoices', {});
 		return h(
 			'p',
 			null,
@@ -75,7 +75,7 @@ test('a failure rejects the call and lands in the state', async () => {
 	let create!: (...a: unknown[]) => Promise<unknown>;
 	let status = '';
 	function C() {
-		const r = useRestMutation('post', '/invoices');
+		const r = useMutation('post', '/invoices');
 		create = r.mutate as never;
 		status = r.status;
 		return null;
@@ -89,7 +89,7 @@ test('a failure rejects the call and lands in the state', async () => {
 });
 
 test('types: input and data come from the operations table', () => {
-	const hook = {} as ReturnType<typeof useRestMutation<'post', '/invoices'>>;
+	const hook = {} as ReturnType<typeof useMutation<'post', '/invoices'>>;
 	expectTypeOf(hook).toEqualTypeOf<
 		MutationResult<
 			{ json: { number: string; total: number } },

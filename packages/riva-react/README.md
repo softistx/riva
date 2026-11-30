@@ -1,6 +1,6 @@
 # @softistx/riva-react
 
-React bindings for [riva](https://github.com/softistx/riva/blob/develop/packages/riva/README.md): a provider, the building blocks of the adapters' hooks (`useGraphQL`, `useRest`), hooks over signals, and hooks over shared query and mutation definitions, with Suspense. Typed end to end: variables and data are inferred, never annotated at the call site.
+React bindings for [riva](https://github.com/softistx/riva/blob/develop/packages/riva/README.md): a provider, the building blocks of the adapters' hooks (the `useQuery` of `@softistx/riva-graphql/react` and `@softistx/riva-rest/react`), hooks over signals, and hooks over shared query and mutation definitions, with Suspense. Typed end to end: variables and data are inferred, never annotated at the call site.
 
 Guides and fixes: [docs](./docs/README.md). Work in progress, see the [spec](https://github.com/softistx/riva/blob/develop/docs/spec.md).
 
@@ -41,23 +41,23 @@ export const App = () => (
 `@softistx/riva-graphql/react` and `@softistx/riva-rest/react` ship the hooks for GraphQL and REST: they call `riva.graphql` and `riva.rest` on the riva of the provider and return the resource state (`idle | loading | success | error`). This package supplies what they are made of (below).
 
 ```tsx
-import { useGraphQL, useGraphQLMutation } from '@softistx/riva-graphql/react';
+import { useQuery, useMutation } from '@softistx/riva-graphql/react';
 import { BOOKS_QUERY, ADD_BOOK_MUTATION } from './graphql'; // typed documents
 
 function Books({ first }: { first: number }) {
-	const books = useGraphQL(BOOKS_QUERY, { first }); // typed from the document
-	const { mutate: add } = useGraphQLMutation(ADD_BOOK_MUTATION);
+	const books = useQuery(BOOKS_QUERY, { first }); // typed from the document
+	const { mutate: add } = useMutation(ADD_BOOK_MUTATION);
 	if (books.status === 'loading') return <Spinner />;
 	if (books.status === 'error') return <Failure error={books.error} />;
 	return <button onClick={() => add({ title: 'Dune' }, { invalidates: [BOOKS_QUERY] })}>{books.data.books.length}</button>;
 }
 ```
 
-The REST equivalents are `useRest(path, input)` and `useRestMutation(method, path)`. Their guides: [GraphQL README](https://github.com/softistx/riva/blob/develop/packages/riva-graphql/README.md#react-hooks), [REST README](https://github.com/softistx/riva/blob/develop/packages/riva-rest/README.md#react-hooks).
+The REST equivalents are `useQuery(path, input)` and `useMutation(method, path)`. Their guides: [GraphQL README](https://github.com/softistx/riva/blob/develop/packages/riva-graphql/README.md#react-hooks), [REST README](https://github.com/softistx/riva/blob/develop/packages/riva-rest/README.md#react-hooks).
 
 ## Resource hooks
 
-`@softistx/riva-react/resource` holds the generic blocks the adapters' hooks (`useGraphQL`, `useRest`, ...) are built on; use them to make a hook for your own resource.
+`@softistx/riva-react/resource` holds the generic blocks the adapters' hooks (the `useQuery` of `@softistx/riva-graphql/react` and `@softistx/riva-rest/react`, ...) are built on; use them to make a hook for your own resource.
 
 ```ts
 import { useCallResource, useMutationHandle, useResource, useStableInput } from '@softistx/riva-react/resource';
@@ -77,7 +77,7 @@ function Books({ first }: { first: number }) {
 }
 ```
 
-`useResource(key, make, { suspense?, keepPrevious? })` makes one resource per riva and key, as a discriminated state; `suspense: true` suspends and types it as success, and `suspenseStaleTime(riva, staleTime?, def?)` is the `staleTime` a direct `useResource` under Suspense should use (`useQuery` and `useCallResource` need nothing) (the call's, else the definition's `def`, else the riva's default, at least 1000 ms; an invalid duration string throws `RIVA_DURATION`). `useStableInput` returns `{ key, input, enabled }`; a function input is evaluated at each render (untracked) to derive the key, so it follows props, and the resource still tracks the signals it reads. A disabled hook never calls it. `useMutationHandle` returns the same `{ mutate, status, data, error, reset }` as every mutation hook; `mutate` and `reset` keep their identity across renders, so they are safe in effect dependencies. For adapter authors: `useCallResource(id, input, options, make)` is what `useGraphQL` and `useRest` share (stable key, `enabled`, `keepPrevious`, Suspense `staleTime`). [Guide](./docs/guide/resource.md).
+`useResource(key, make, { suspense?, keepPrevious? })` makes one resource per riva and key, as a discriminated state; `suspense: true` suspends and types it as success, and `suspenseStaleTime(riva, staleTime?, def?)` is the `staleTime` a direct `useResource` under Suspense should use (`useQuery` and `useCallResource` need nothing) (the call's, else the definition's `def`, else the riva's default, at least 1000 ms; an invalid duration string throws `RIVA_DURATION`). `useStableInput` returns `{ key, input, enabled }`; a function input is evaluated at each render (untracked) to derive the key, so it follows props, and the resource still tracks the signals it reads. A disabled hook never calls it. `useMutationHandle` returns the same `{ mutate, status, data, error, reset }` as every mutation hook; `mutate` and `reset` keep their identity across renders, so they are safe in effect dependencies. For adapter authors: `useCallResource(id, input, options, make)` is what the adapters' `useQuery` hooks share (stable key, `enabled`, `keepPrevious`, Suspense `staleTime`). [Guide](./docs/guide/resource.md).
 
 ## Signals and computeds
 
@@ -132,7 +132,7 @@ function PatientList({ school }: { school: string }) {
 }
 ```
 
-`useQuery(def, vars?, opts?)` returns `status`, `data`, `error`, `isFetching`, `updatedAt`, `dataState` (only for a query delivering its data in parts, such as a GraphQL `@defer`: `'streaming'` while parts arrive, with `data` readable from the first, then `'complete'`) and `refetch`; its options are `enabled` (`true`) and `suspense` (`false`). Variables are compared by value, so an inline `{ school }` never resubscribes; `refetch()` never rejects. With `suspense: true` the component suspends while there is no data (until the first part for a query delivering its data in parts), `data` is no longer optional, and a failure goes to the nearest error boundary; resetting the boundary refetches it by itself. Guides: [queries](./docs/guide/queries.md), [suspense](./docs/guide/suspense.md), [mutations](./docs/guide/mutations.md).
+`useQuery(def, vars?, opts?)` returns `status`, `data`, `error`, `isFetching`, `updatedAt`, `dataState` (only for a query delivering its data in parts, such as a GraphQL `@defer`: `'streaming'` while parts arrive, with `data` readable from the first, then `'complete'`) and `refetch`; its options are `enabled` (`true`) and the deprecated `suspense` (`false`). Variables are compared by value, so an inline `{ school }` never resubscribes; `refetch()` never rejects. `useSuspenseQuery(def, vars?)` is the same hook that suspends: the component suspends while there is no data (until the first part for a query delivering its data in parts), `data` is no longer optional, and a failure goes to the nearest error boundary; resetting the boundary refetches it by itself. Guides: [queries](./docs/guide/queries.md), [suspense](./docs/guide/suspense.md), [mutations](./docs/guide/mutations.md).
 
 ## Infinite lists
 
@@ -206,13 +206,13 @@ Render each request under its own `RivaProvider` with its own riva; no hook hold
 import { createGraphQLClient } from '@softistx/graphql-client';
 import { createRiva } from '@softistx/riva';
 import { withGraphQL } from '@softistx/riva-graphql';
-import { useGraphQL } from '@softistx/riva-graphql/react';
+import { useQuery } from '@softistx/riva-graphql/react';
 import { RivaProvider } from '@softistx/riva-react';
 import { renderToReadableStream } from 'react-dom/server';
 import { PATIENTS_QUERY } from './graphql'; // a typed document
 
 function PatientList({ school }: { school: string }) {
-	const patients = useGraphQL(PATIENTS_QUERY, { school });
+	const patients = useQuery(PATIENTS_QUERY, { school });
 	return <p>{patients.status === 'success' ? patients.data.patients.edges.length : '…'}</p>;
 }
 
@@ -231,19 +231,19 @@ export async function handle(school: string): Promise<Response> {
 }
 ```
 
-A hook never starts a fetch during a server render, except through `suspense: true`. To hand the cache to the browser, use `@softistx/riva-react-router` or `dehydrate` and `hydrate`. [Guide](./docs/guide/ssr.md).
+A hook never starts a fetch during a server render, except through `useSuspenseQuery`. To hand the cache to the browser, use `@softistx/riva-react-router` or `dehydrate` and `hydrate`. [Guide](./docs/guide/ssr.md).
 
 ## Entry points
 
 | Import | Adds |
 | --- | --- |
-| `@softistx/riva-react` | `RivaProvider`, `useRiva`, `useSignal`, `useValue`, `useQuery`, `useMutation` |
+| `@softistx/riva-react` | `RivaProvider`, `useRiva`, `useSignal`, `useValue`, `useQuery`, `useSuspenseQuery`, `useMutation` |
 | `@softistx/riva-react/infinite` | `useInfiniteQuery` |
 | `@softistx/riva-react/entities` | `useFragment` |
 | `@softistx/riva-react/store` | `useStore` |
 | `@softistx/riva-react/resource` | `useResource`, `useCallResource`, `useMutationHandle`, `useStableInput`, `suspenseStaleTime` (the blocks the adapters' hooks are built on; the last one only for a direct `useResource` under Suspense) |
 
-Types: `MutationResult` (what every mutation hook returns), `RivaProviderProps`, `SuspendedState` and `UseQueryOptions` (main entry), `InfiniteResult` and `UseInfiniteQueryOptions` (`/infinite`), `UseResourceOptions`, `CallResourceOptions`, `ResourceCall`, `StableInput` and `SuspendedState` (`/resource`; `MutationResult` is exported there too).
+Types: `MutationResult` (what every mutation hook returns), `RivaProviderProps`, `SuspendedState`, `SuccessState` and `UseQueryOptions` (main entry), `InfiniteResult` and `UseInfiniteQueryOptions` (`/infinite`), `UseResourceOptions`, `CallResourceOptions`, `ResourceCall`, `StableInput` and `SuspendedState` (`/resource`; `MutationResult` is exported there too).
 
 Core plus the main entry stays within 9344 B gzipped; the subpaths cost nothing until imported.
 

@@ -1,6 +1,6 @@
 # Resource hooks
 
-`@softistx/riva-react/resource` exports the blocks that `useGraphQL` and `useRest` are made of. Use them to wrap a resource of your own. The names below (`BOOKS_QUERY`, `ADD_BOOK_MUTATION`) are schematic.
+`@softistx/riva-react/resource` exports the blocks that the adapters' `useQuery` hooks are made of. Use them to wrap a resource of your own. The names below (`BOOKS_QUERY`, `ADD_BOOK_MUTATION`) are schematic.
 
 ## useResource
 
@@ -12,7 +12,7 @@ const state = useResource(key, (riva) => riva.graphql.query(BOOKS_QUERY, vars), 
 - `state` is the resource state: `idle | loading | success | error`, with `isFetching` and `placeholder`. A query delivering its data in parts (a GraphQL `@defer`) is `success` with `isFetching: true` and the data so far, until the last part. A fetch that settles with `undefined` is `success` with `data: undefined`.
 - `keepPrevious` (default true) keeps the data of the previous key as a placeholder while the new one loads. It never carries data across a disabled gap: after the resource was `idle` (`enabled` false), a new key shows `loading`, not the old key's data.
 - `suspense: true` suspends until data and types the state as success. Any error, a partial GraphQL one included, is thrown to the error boundary; resetting the boundary refetches it by itself (see the [suspense guide](./suspense.md)). A disabled (idle) resource does not suspend.
-- `useQuery` and `useCallResource` (so `useGraphQL` and `useRest`) need nothing under suspense. In a direct `useResource` with `suspense: true`, give the call `staleTime: suspenseStaleTime(riva, yourStaleTime, def)` (pass the query definition so its own `staleTime` counts): at least 1000 ms (the call's value, else the definition's, else the riva's default; an invalid duration string throws `RIVA_DURATION`), so what the render just fetched is not fetched again at mount.
+- `useQuery` and `useCallResource` (so the adapters' `useQuery` hooks) need nothing under suspense. In a direct `useResource` with `suspense: true`, give the call `staleTime: suspenseStaleTime(riva, yourStaleTime, def)` (pass the query definition so its own `staleTime` counts): at least 1000 ms (the call's value, else the definition's, else the riva's default; an invalid duration string throws `RIVA_DURATION`), so what the render just fetched is not fetched again at mount.
 
 ## useMutationHandle
 
@@ -39,7 +39,7 @@ const state = useResource(input.key, (riva) =>
 
 ## For adapter authors: useCallResource
 
-`useCallResource(id, input, options, make)` is `useStableInput` and `useResource` together, what `useGraphQL` and `useRest` share. `id` names the operation, `options` are `{ suspense, keepPrevious, staleTime, enabled }`, and `make(riva, input, call)` builds the resource from the stabilised input and the call options (`enabled`, `keepPrevious`, and a `staleTime` raised to at least 1000 ms under Suspense: the call's, else the riva's default).
+`useCallResource(id, input, options, make)` is `useStableInput` and `useResource` together, what the adapters' `useQuery` hooks share. `id` names the operation, `options` are `{ suspense, keepPrevious, staleTime, enabled }`, and `make(riva, input, call)` builds the resource from the stabilised input and the call options (`enabled`, `keepPrevious`, and a `staleTime` raised to at least 1000 ms under Suspense: the call's, else the riva's default).
 
 - `CallResourceOptions`: what an adapter hook takes (`suspense`, `keepPrevious`, `staleTime`, `enabled`).
 - `ResourceCall`: what `make` receives as `call` (`enabled`, and `keepPrevious` and `staleTime` when set).
@@ -57,4 +57,4 @@ const useBooks = (vars: unknown, options = {}) =>
 
 ## `suspense` and `enabled`
 
-`useResource(..., { suspense: true })` is typed `SuspendedState<D> | IdleState`, since the resource it is given can be disabled. The hooks built on it (`useGraphQL`, `useRest`) refuse `enabled` with `suspense: true` at the type level: a suspending hook has data or throws, it is never `idle`. Use a plain hook, or render the component only once its variables are known.
+`useResource(..., { suspense: true })` is typed `SuspendedState<D> | IdleState`, since the resource it is given can be disabled. The hooks built on it (the `useQuery` of `@softistx/riva-graphql/react` and `@softistx/riva-rest/react`) refuse `enabled` with `suspense: true` at the type level: a suspending hook has data or throws, it is never `idle`. Use a plain hook, or render the component only once its variables are known.

@@ -3,16 +3,16 @@ import type { ResourceState } from '@softistx/riva/resource';
 import { useCallResource } from '@softistx/riva-react/resource';
 import type { RestQueryCall } from '../calls';
 import { restOf } from './rest-of';
-import type { UseRest, UseRestOptions } from './types';
+import type { UseQuery, UseQueryOptions } from './types';
 
-function useRestImpl(
+function useQueryImpl(
 	target: string | Query<unknown, unknown>,
 	...rest: unknown[]
 ): ResourceState<unknown> {
 	if (target === 'get')
 		throw new RivaError(
 			'RIVA_DEFINITION',
-			`riva-rest/react: useRest('get', path) is gone: call useRest(path).`,
+			`riva-rest/react: useQuery('get', path) is gone: call useQuery(path).`,
 		);
 	if (
 		typeof target !== 'string' &&
@@ -20,9 +20,9 @@ function useRestImpl(
 	)
 		throw new RivaError(
 			'RIVA_DEFINITION',
-			'riva-rest/react: useRest takes a path or a query definition.',
+			'riva-rest/react: useQuery takes a path or a query definition.',
 		);
-	const [input, options = {}] = rest as [unknown, UseRestOptions?];
+	const [input, options = {}] = rest as [unknown, UseQueryOptions?];
 	return useCallResource(
 		typeof target === 'string' ? `get ${target}` : `def:${target.id}`,
 		input,
@@ -40,4 +40,7 @@ function useRestImpl(
  * state is `idle`, the input function is not called and nothing is fetched.
  * Typed by your spec once `Register` names it.
  */
-export const useRest = useRestImpl as unknown as UseRest;
+export const useQuery = useQueryImpl as unknown as UseQuery;
+
+/** @deprecated Use `useQuery`. Removed in the next minor. */
+export const useRest = useQuery;

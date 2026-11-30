@@ -31,7 +31,7 @@ const gql = createGraphQLClient({
 });
 ```
 
-For an operation that selects `@defer` or `@stream`, it iterates the call instead: each state before the last goes to the query as a part, so `useGraphQL` renders progressively ([guide](./incremental.md)). Other operations are unchanged.
+For an operation that selects `@defer` or `@stream`, it iterates the call instead: each state before the last goes to the query as a part, so `useQuery` renders progressively ([guide](./incremental.md)). Other operations are unchanged.
 
 ## A transport of your own
 
