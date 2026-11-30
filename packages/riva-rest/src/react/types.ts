@@ -29,14 +29,17 @@ import type { DataOf, InputOf } from '../types';
  * }
  * ```
  *
- * Without it the hooks are untyped (`useRest<Data>(...)`).
+ * Without it the hooks are untyped (`useQuery<Data>(...)`).
  */
 // biome-ignore lint/suspicious/noEmptyInterface: filled by module augmentation
 export interface Register {}
 
-/** Options of `useRest`: `riva.rest.get`'s, plus `suspense`. */
-export interface UseRestOptions extends Omit<RestQueryCall, 'signal'> {
-	/** Suspends until there is data, and throws an error to the nearest error boundary. The state is then `success`. Default false. */
+/** Options of `useQuery`: `riva.rest.get`'s, plus the deprecated `suspense`. */
+export interface UseQueryOptions extends Omit<RestQueryCall, 'signal'> {
+	/**
+	 * Suspends until there is data, and throws an error to the nearest error boundary. The state is then `success`. Default false.
+	 * @deprecated Use `useSuspenseQuery`.
+	 */
 	suspense?: boolean;
 }
 
@@ -55,29 +58,45 @@ type SuspenseArgs<I, O> =
 		: [input: TrackedInput<I>, options: O];
 
 /**
- * `useRest` over the registered spec: one generic signature over the path or
+ * `useQuery` over the registered spec: one generic signature over the path or
  * the definition, as `riva.rest.get`. The non-suspense overload comes last,
  * because TypeScript reports the error of the last overload tried, so a wrong
  * input is named on the parameter (`'nope' does not exist`).
  */
-export interface TypedUseRest<
+export interface TypedUseQuery<
 	Ops extends OperationsShape<Ops>,
 	Decoded extends boolean,
 > {
 	// biome-ignore lint/suspicious/noExplicitAny: matches any definition
 	<T extends PathsOf<Ops, 'get'> | Query<any, any>>(
 		target: T,
-		...args: SuspenseArgs<GetInput<Ops, T>, Suspending<UseRestOptions>>
+		...args: SuspenseArgs<GetInput<Ops, T>, Suspending<UseQueryOptions>>
 	): SuspendedState<GetData<Ops, T, Decoded>>;
 	// biome-ignore lint/suspicious/noExplicitAny: matches any definition
 	<T extends PathsOf<Ops, 'get'> | Query<any, any>>(
 		target: T,
-		...args: Args<GetInput<Ops, T>, UseRestOptions & { suspense?: false }>
+		...args: Args<GetInput<Ops, T>, UseQueryOptions & { suspense?: false }>
 	): ResourceState<GetData<Ops, T, Decoded>>;
 }
 
-/** `useRestMutation` over the registered spec. */
-export type TypedUseRestMutation<
+/** Options of `useSuspenseQuery`: `useQuery`'s without `enabled` and `suspense`. */
+export type UseSuspenseQueryOptions = Omit<
+	UseQueryOptions,
+	'enabled' | 'suspense'
+>;
+
+/** `useSuspenseQuery` over the registered spec: `useQuery` that suspends, its state is `success`. */
+export type TypedUseSuspenseQuery<
+	Ops extends OperationsShape<Ops>,
+	Decoded extends boolean,
+	// biome-ignore lint/suspicious/noExplicitAny: matches any definition
+> = <T extends PathsOf<Ops, 'get'> | Query<any, any>>(
+	target: T,
+	...args: Args<GetInput<Ops, T>, UseSuspenseQueryOptions>
+) => SuspendedState<GetData<Ops, T, Decoded>>;
+
+/** `useMutation` over the registered spec. */
+export type TypedUseMutation<
 	Ops extends OperationsShape<Ops>,
 	Decoded extends boolean,
 > = <M extends MutationMethod, P extends PathsOf<Ops, M>>(
@@ -96,23 +115,33 @@ type UntypedArgs<T, O> =
 		? Args<I, O>
 		: [input?: TrackedInput<UntypedInput<T>>, options?: O];
 
-/** `useRest` with no spec: `Data` is what you expect back (a definition brings its own). */
-export interface UntypedUseRest {
+/** `useQuery` with no spec: `Data` is what you expect back (a definition brings its own). */
+export interface UntypedUseQuery {
 	// biome-ignore lint/suspicious/noExplicitAny: matches any definition
 	<Data = unknown, T extends string | Query<any, any> = string>(
 		target: T,
 		input: TrackedInput<UntypedInput<T>> | undefined,
-		options: Suspending<UseRestOptions>,
+		options: Suspending<UseQueryOptions>,
 	): SuspendedState<UntypedData<T, Data>>;
 	// biome-ignore lint/suspicious/noExplicitAny: matches any definition
 	<Data = unknown, T extends string | Query<any, any> = string>(
 		target: T,
-		...args: UntypedArgs<T, UseRestOptions & { suspense?: false }>
+		...args: UntypedArgs<T, UseQueryOptions & { suspense?: false }>
 	): ResourceState<UntypedData<T, Data>>;
 }
 
-/** `useRestMutation` with no spec. */
-export type UntypedUseRestMutation = <Data = unknown, Input = RestInput>(
+/** `useSuspenseQuery` with no spec: `Data` is what you expect back (a definition brings its own). */
+// biome-ignore lint/suspicious/noExplicitAny: matches any definition
+export type UntypedUseSuspenseQuery = <
+	Data = unknown,
+	T extends string | Query<any, any> = string,
+>(
+	target: T,
+	...args: UntypedArgs<T, UseSuspenseQueryOptions>
+) => SuspendedState<UntypedData<T, Data>>;
+
+/** `useMutation` with no spec. */
+export type UntypedUseMutation = <Data = unknown, Input = RestInput>(
 	method: MutationMethod,
 	path: string,
 ) => MutationResult<Input, Data, RestMutateCall>;
@@ -122,11 +151,22 @@ type Ops = Register extends { operations: infer O extends OperationsShape<O> }
 	: never;
 type Decoded = Register extends { decoded: false } ? false : true;
 
-/** The type of `useRest`: typed once `Register` names the spec. */
-export type UseRest = [Ops] extends [never]
-	? UntypedUseRest
-	: TypedUseRest<Ops, Decoded>;
-/** The type of `useRestMutation`. */
-export type UseRestMutation = [Ops] extends [never]
-	? UntypedUseRestMutation
-	: TypedUseRestMutation<Ops, Decoded>;
+/** The type of `useQuery`: typed once `Register` names the spec. */
+export type UseQuery = [Ops] extends [never]
+	? UntypedUseQuery
+	: TypedUseQuery<Ops, Decoded>;
+/** The type of `useMutation`. */
+export type UseMutation = [Ops] extends [never]
+	? UntypedUseMutation
+	: TypedUseMutation<Ops, Decoded>;
+/** The type of `useSuspenseQuery`: typed once `Register` names the spec. */
+export type UseSuspenseQuery = [Ops] extends [never]
+	? UntypedUseSuspenseQuery
+	: TypedUseSuspenseQuery<Ops, Decoded>;
+
+/** @deprecated Use `UseQuery`. Removed in the next minor. */
+export type UseRest = UseQuery;
+/** @deprecated Use `UseMutation`. Removed in the next minor. */
+export type UseRestMutation = UseMutation;
+/** @deprecated Use `UseQueryOptions`. Removed in the next minor. */
+export type UseRestOptions = UseQueryOptions;

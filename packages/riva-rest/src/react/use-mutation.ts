@@ -1,9 +1,9 @@
 import { useMutationHandle } from '@softistx/riva-react/resource';
 import type { MutationMethod } from '../simple';
 import { restOf } from './rest-of';
-import type { UseRestMutation } from './types';
+import type { UseMutation } from './types';
 
-function useRestMutationImpl(method: MutationMethod, path: string) {
+function useMutationImpl(method: MutationMethod, path: string) {
 	return useMutationHandle(`${method} ${path}`, (riva) =>
 		restOf(riva).mutation(method, path),
 	);
@@ -16,5 +16,7 @@ function useRestMutationImpl(method: MutationMethod, path: string) {
  * first; `reset()` goes back to idle). `mutate` and `reset` keep their identity
  * across renders.
  */
-export const useRestMutation =
-	useRestMutationImpl as unknown as UseRestMutation;
+export const useMutation = useMutationImpl as unknown as UseMutation;
+
+/** @deprecated Use `useMutation`. Removed in the next minor. */
+export const useRestMutation = useMutation;
