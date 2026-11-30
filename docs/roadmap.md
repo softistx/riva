@@ -5,6 +5,8 @@
 - **Deprecate the graphql-client cache and React layer** — consumers of `@softistx/graphql-client` are pointed to riva for caching and React bindings, once riva has its first release.
 - **Pilot in a BFF app** — riva run end to end in a server-rendered app with a backend-for-frontend, to validate the API before wider adoption.
 
+- **Apollo-style hook names** — `useQuery`, `useMutation`, `useSubscription` and a separate `useSuspenseQuery` in the GraphQL and REST adapters (0.13); the `useGraphQL*` and `useRest*` names and the `suspense: true` option stay deprecated for one minor. [#148](https://github.com/softistx/riva/issues/148)
+
 ## Next
 
 - **REST entity shorthand** — identify REST entities with a short key function, like `(r) => r.id`, instead of spelling out `is` and `key`. [#24](https://github.com/softistx/riva/issues/24)

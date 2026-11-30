@@ -90,7 +90,7 @@ Trap: after success the optimistic layer is dropped, so give the mutation `updat
 
 ## Server rendering in a loader
 
-A loader fills the request riva before the first render. With a definition, `ensure` does it; with the simple API, `await riva.graphql.query(...)` does the same, and it also takes the definition (`riva.graphql.query(patients, vars)`, read by `useGraphQL(patients, vars)`) ([loader pattern](https://github.com/softistx/riva/blob/develop/packages/riva-react-router/docs/guide/loader.md)).
+A loader fills the request riva before the first render. With a definition, `ensure` does it; with the simple API, `await riva.graphql.query(...)` does the same, and it also takes the definition (`riva.graphql.query(patients, vars)`, read by `useQuery(patients, vars)`) ([loader pattern](https://github.com/softistx/riva/blob/develop/packages/riva-react-router/docs/guide/loader.md)).
 
 ```tsx
 import { useQuery } from '@softistx/riva-react';
@@ -111,7 +111,7 @@ export default function Patients({ params }: Route.ComponentProps) {
 
 A fresh entry is not fetched again at hydration: with no `staleTime` set, a hydrated entry is fresh for 1 s, so give the definition a `staleTime` for a longer window.
 
-The component can read the same entry through the simple API's hook: `const patientsState = useGraphQL(patients, { school: params.school })` (from `@softistx/riva-graphql/react`).
+The component can read the same entry through the simple API's hook: `const patientsState = useQuery(patients, { school: params.school })` (from `@softistx/riva-graphql/react`).
 
 ## Entities
 
@@ -156,13 +156,13 @@ Name the cursor variables with `cursor: { after: 'afterCursor' }` when the docum
 
 ## Definitions in components
 
-`useQuery`, `useMutation` and `useInfiniteQuery` of `@softistx/riva-react` read definitions; `useGraphQL` and `useRest(path | definition, input)` read the simple API; the mutation hooks return `{ mutate, status, data, error, reset }`. See the [React guides](https://github.com/softistx/riva/blob/develop/packages/riva-react/docs/README.md).
+`useQuery`, `useMutation` and `useInfiniteQuery` of `@softistx/riva-react` read definitions; the adapters' `useQuery(DOC | path | definition, vars | input)` read the simple API; the mutation hooks return `{ mutate, status, data, error, reset }`. See the [React guides](https://github.com/softistx/riva/blob/develop/packages/riva-react/docs/README.md).
 
 ## One riva, two kinds of entry
 
 A document passed to the simple API and a definition made from it are different cache entries: the simple API stores its data under the id `graphql:<operation id>` (REST: `rest:<method> <path>`), a definition under its own `id`. They never overwrite each other, which has two consequences:
 
-- The simple API and the hooks also take the definition itself (`riva.graphql.query(patients, vars)`, `useGraphQL(patients, vars)`, `riva.rest.get(def, input)`, `useRest(def, input)`) and use it as is, so `def.ensure` in a loader and the call or hook share one entry. A loader that `ensure`s a definition and a component that calls `useGraphQL` with the document fetch twice.
+- The simple API and the hooks also take the definition itself (`riva.graphql.query(patients, vars)`, `useQuery(patients, vars)`, `riva.rest.get(def, input)`, `useQuery(def, input)`) and use it as is, so `def.ensure` in a loader and the call or hook share one entry. A loader that `ensure`s a definition and a component that calls `useQuery` with the document fetch twice.
 - A mutation's `invalidates` targets what it names: `[PATIENTS_QUERY]` marks the simple call's entries stale, `[patients]` the definition's entries (the ones a definition-based call reads too). Name both to refresh both.
 
 Ids must be unique per riva: two definitions with the same `id` are refused on the server with `RIVA_KEY` ([troubleshooting](../troubleshooting.md)).

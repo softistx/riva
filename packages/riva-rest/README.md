@@ -65,8 +65,8 @@ With no spec, `withRest({ baseUrl, fetch?, headers? })` gives the untyped calls 
 - `get` returns a `Resource` (`@softistx/riva/resource`): `state`, `subscribe` and awaitable. Options: `staleTime` (this call only), `enabled` (a boolean or tracked function; while false the input function is not called), `keepPrevious` (default true) and `signal` (stops the wait of `await`). It is lazy: it fetches from its first subscriber or observed reader, never on a server, where `await` is the way to load.
 - `mutation(method, path)` makes a new handle at each call (`post`, `put`, `patch`, `delete`); `post / put / patch / delete(path, input, opts)` run once. Both take `invalidates` (paths of a `get`, hand-made definitions or `at(query, vars)`, marked stale once it succeeded) and `signal`; it is an array, checked before the call runs.
 - `cache` (`RestSimpleOptions`, also read from `withRest({ baseUrl, cache })`): how the data of every simple call is stored. Default: as is, a keyed cache (no entities). Pass `restEntities(...)` from `@softistx/riva-rest/entities` to share entities (`restEntities({ Invoice: { is, key } })`, or a key function alone, `{ Invoice: (o) => o['id'] }`, which must discriminate when there are several types). `staleTime` defaults to the riva's `defaults.staleTime` (0 when unset, but 1 s for an entry `hydrate` seeded): data older than it is refetched by the next read; a per-call `staleTime` overrides it.
-- The definitions behind the calls are made once per riva, per method and path, under the id `rest:<method> <path>`: a hand-made `query(api, route)` on the same riva keeps its own entries. To share them, pass the definition itself (it is also what `invalidates: [def]` reaches): `riva.rest.get(def, input)` and `useRest(def, input?, options?)` use it as is, so a loader's `def.ensure(riva, input)` and the component read one entry. [Guide](./docs/guide/simple-api.md).
-- Server rendering: `await riva.rest.get(...)` in a loader fills the request's riva, and `useRest` reads it in the component ([React Router loaders](https://github.com/softistx/riva/blob/develop/packages/riva-react-router/docs/guide/loader.md)). Hydrated entries are fresh for 1 s; give the riva `defaults: { staleTime }` so the browser does not fetch it again for longer.
+- The definitions behind the calls are made once per riva, per method and path, under the id `rest:<method> <path>`: a hand-made `query(api, route)` on the same riva keeps its own entries. To share them, pass the definition itself (it is also what `invalidates: [def]` reaches): `riva.rest.get(def, input)` and `useQuery(def, input?, options?)` use it as is, so a loader's `def.ensure(riva, input)` and the component read one entry. [Guide](./docs/guide/simple-api.md).
+- Server rendering: `await riva.rest.get(...)` in a loader fills the request's riva, and `useQuery` reads it in the component ([React Router loaders](https://github.com/softistx/riva/blob/develop/packages/riva-react-router/docs/guide/loader.md)). Hydrated entries are fresh for 1 s; give the riva `defaults: { staleTime }` so the browser does not fetch it again for longer.
 
 ## React hooks
 
@@ -84,31 +84,40 @@ declare module '@softistx/riva-rest/react' {
 ```
 
 ```tsx
-import { useRest, useRestMutation } from '@softistx/riva-rest/react';
+import { useQuery, useMutation, useSuspenseQuery } from '@softistx/riva-rest/react';
 
 function Book({ id }: { id: string }) {
-	const book = useRest('/books/{id}', { param: { id } });
-	const { mutate: save } = useRestMutation('put', '/books/{id}');
+	const book = useQuery('/books/{id}', { param: { id } });
+	const { mutate: save } = useMutation('put', '/books/{id}');
 	if (book.status !== 'success') return null;
 	return <button onClick={() => save({ param: { id }, json: { title: 'Dune' } })}>{book.data.title}</button>;
 }
-// useRest(def, input) takes a query(api, route) definition: it shares its entry with a loader's def.ensure(riva, input).
-// useRest(path, input, { suspense: true }) suspends and returns the success state.
-// The query hooks take a path or a definition; a mutation definition goes through useMutation(def) from @softistx/riva-react.
+// useQuery(def, input) takes a query(api, route) definition: it shares its entry with a loader's def.ensure(riva, input).
+// useSuspenseQuery(path, input) suspends and returns the success state (`data` is defined).
+// The query hooks take a path or a definition; a mutation definition goes through useMutation(def) from @softistx/riva-react (import it under another name next to this one).
 ```
 
-Without `Register` the hooks are untyped (`useRest<T>`). How they behave:
+Without `Register` the hooks are untyped (`useQuery<T>`). How they behave:
 
 - They return the resource state (`idle | loading | success | error`). A server render seeds and dehydrates, and hydration does not refetch fresh data.
 - The input is a plain value, a riva signal or computed, or a function. A function is evaluated at each render, so it follows props (`() => ({ param: { id: props.id } })`) as well as the signals it reads. Equal inputs are one key. A signal or computed is keyed by identity: define it once (module level or `useMemo`), never inline in render.
 - A new key refetches and keeps the previous data as `placeholder` (`keepPrevious`, default true).
 - While `enabled` is false the status is `idle`, the input function is not called and nothing is fetched.
-- `suspense: true` suspends until data, types the state as `success` and sends any error to the nearest error boundary; resetting the boundary refetches it by itself. `enabled` cannot be combined with `suspense` (a type error): a suspending hook is never idle. Its fetch uses a `staleTime` of at least 1000 ms (yours, else the riva's default, whichever is longer).
+- `useSuspenseQuery(target, input?, options?)` suspends until data, types the state as `success` and sends any error to the nearest error boundary; resetting the boundary refetches it by itself. It takes `useQuery`'s arguments without `enabled` and `suspense` (both are type errors): a suspending hook is never idle. The `suspense: true` option of `useQuery` still works but is deprecated: use `useSuspenseQuery`. Its fetch uses a `staleTime` of at least 1000 ms (yours, else the riva's default, whichever is longer).
 
-`useRest` takes the path first (`useRest('get', path)` is gone and throws `RIVA_DEFINITION`). The mutation hook returns `{ mutate, status, data, error, reset }`, the same shape as `useMutation` and `useGraphQLMutation` (type `MutationResult`). `mutate` and `reset` keep their identity across renders; to react to a result, read `status` and `data`:
+The old names `useRest` and `useRestMutation` stay as `@deprecated` aliases for one minor, then go. Before and after:
 
 ```tsx
-const { mutate, status } = useRestMutation('post', '/books');
+// before
+const book = useQuery('/books/{id}', { param: { id } }, { suspense: true }); // or useRest(...)
+// after
+const book = useSuspenseQuery('/books/{id}', { param: { id } });
+```
+
+`useQuery` takes the path first (`useQuery('get', path)` is gone and throws `RIVA_DEFINITION`). The mutation hook returns `{ mutate, status, data, error, reset }`, the same shape as `useMutation` of `@softistx/riva-react` and of the other adapter (type `MutationResult`). `mutate` and `reset` keep their identity across renders; to react to a result, read `status` and `data`:
+
+```tsx
+const { mutate, status } = useMutation('post', '/books');
 <button onClick={() => mutate({ json: { title: 'Dune' } })}>Add</button>;
 useEffect(() => {
 	if (status === 'success') close();
@@ -174,7 +183,7 @@ export default function Root() {
 ## Entry points
 
 - `@softistx/riva-rest`: `query`, `mutation`, `withRest` (the extension), `provideRest`, `httpyzTransport`, `toRivaError`, `operationOf` (reads a route into `{ id, method, path, operationId, hasInput }`) and the types: `RestTransport`, `RestContext`, `Route`, `Operation`, the simple API (`RestApi`, `UntypedRestApi`, `RestQueryCall`, `RestMutateCall`, `TrackedInput` (re-exported from the core), `RestSimpleOptions`, `RestBaseOptions`, `PathsOf`, `MutationMethod`, `RestInput`), the options (`RestQueryOptions`, `RestMutationOptions`, `FreeQueryOptions`, `FreeMutationOptions`), the routes (`RouteOf`, `QueryRoute`, `MutationRoute`) and `InputOf`, `DataOf`, `SpecOf`, `ClientOf`, `DecodedOf`.
-- `@softistx/riva-rest/react`: `useRest`, `useRestMutation` and the types `Register`, `UseRest`, `UseRestMutation`, `UseRestOptions`, `MutationResult` (re-exported from `@softistx/riva-react/resource`) (optional peers `react` and `@softistx/riva-react`).
+- `@softistx/riva-rest/react`: `useQuery`, `useMutation`, `useSuspenseQuery`, the deprecated aliases `useRest` and `useRestMutation`, and the types `Register`, `UseQuery`, `UseMutation`, `UseSuspenseQuery`, `UseQueryOptions`, `UseSuspenseQueryOptions` (the deprecated `UseRest`, `UseRestMutation`, `UseRestOptions` too), `MutationResult` (re-exported from `@softistx/riva-react/resource`) (optional peers `react` and `@softistx/riva-react`).
 - `@softistx/riva-rest/entities`: `restEntities` and the types `RestEntity`, `RestEntityKey`, `RestEntities`.
 - `@softistx/riva-rest/server`: `operations(api)` (a `DataSource` for `dataRoute`; `api` is the OpenAPI client or the bare generated `operations` table), the constant `PREFIX` (`'rest:'`, the prefix of every id the route serves: `rest:<operationId>`) and the types `DataSource`, `DataOperation`, `OperationsOf`.
 - `@softistx/riva-rest/bff`: `bffTransport(opts)` and the type `BffTransportOptions`.

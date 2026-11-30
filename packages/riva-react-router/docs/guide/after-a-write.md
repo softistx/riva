@@ -9,13 +9,13 @@ After an action or a mutation, the data on screen must follow. The simple way: i
 `revalidate` is a query: invalidating it re-runs the route loaders through the router's `revalidate()`. Put it in the `invalidates` of a mutation call, or call `revalidate.invalidate(riva)`; invalidations of one tick make one run. Loaders that `await riva.graphql.query(...)` or `riva.rest.get(...)` then refresh the entries they read, and the components follow.
 
 ```tsx
-import { useGraphQL, useGraphQLMutation } from '@softistx/riva-graphql/react';
+import { useQuery, useMutation } from '@softistx/riva-graphql/react';
 import { revalidate } from '@softistx/riva-react-router';
 import { PATIENTS_QUERY, RENAME_PATIENT_MUTATION } from './graphql'; // schematic: your documents
 
 export default function Patients({ params }: { params: { school: string } }) {
-	const patients = useGraphQL(PATIENTS_QUERY, { school: params.school });
-	const { mutate: rename } = useGraphQLMutation(RENAME_PATIENT_MUTATION);
+	const patients = useQuery(PATIENTS_QUERY, { school: params.school });
+	const { mutate: rename } = useMutation(RENAME_PATIENT_MUTATION);
 	if (patients.status !== 'success') return null;
 	return (
 		<ul>
@@ -83,7 +83,7 @@ export default function Patients({ params }: Route.ComponentProps) {
 ## Traps
 
 - `revalidate` needs `RivaRouterProvider` above the caller, else it fails with `RIVA_SCOPE`: `revalidate is observed by RivaRouterProvider: render it above the component that invalidates it.`
-- `useActionResult` fills a definition's entry, not the one `useGraphQL` reads: pair it with `useQuery`, or use `revalidate` for the simple API.
+- `useActionResult` fills a definition's entry, not the one the adapter's `useQuery` reads: pair it with `useQuery` of `@softistx/riva-react`, or use `revalidate` for the simple API.
 - `useActionResult` writes once per result object: a new action answer is a new write.
 - An action that answers a validation error should make `select` return `undefined`, so the entry keeps its last good data.
 

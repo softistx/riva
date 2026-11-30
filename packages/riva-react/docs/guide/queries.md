@@ -1,6 +1,6 @@
 # Queries: `useQuery`
 
-> Most call sites read GraphQL or REST with the hooks of the adapters (`useGraphQL`, `useRest`: see the [resource hooks](./resource.md)). This page covers the hook over a definition, for settings several call sites share: see [Advanced: shared definitions](https://github.com/softistx/riva/blob/develop/packages/riva/docs/guide/shared-definitions.md).
+> Most call sites read GraphQL or REST with the hooks of the adapters (the `useQuery` of `@softistx/riva-graphql/react` and `@softistx/riva-rest/react`: see the [resource hooks](./resource.md)). This page covers the hook over a definition, for settings several call sites share: see [Advanced: shared definitions](https://github.com/softistx/riva/blob/develop/packages/riva/docs/guide/shared-definitions.md).
 
 `useQuery(def, vars?, opts?)` returns the query state (`status`, `data`, `error`, `isFetching`, `updatedAt`, and `dataState` for a query that delivers its data in parts) plus `refetch`. It fetches while the component is mounted, when the data is missing or stale. Variables and data are inferred from the definition.
 
@@ -26,7 +26,7 @@ function PatientList({ school }: { school: string }) {
 | Option | Default | Effect |
 | --- | --- | --- |
 | `enabled` | `true` | `false` observes nothing, creates no entry and reads `idle`. Use it for a query that waits on another value. |
-| `suspense` | `false` | The component suspends while there is no data (see [suspense](./suspense.md)); the mount then honours the definition's `staleTime`, at least 1000 ms. |
+| `suspense` | `false` | Deprecated: use `useSuspenseQuery`, which takes the same variables and returns the `success` state (see [suspense](./suspense.md)). The component suspends while there is no data; the mount then honours the definition's `staleTime`, at least 1000 ms. |
 
 ## Result
 
@@ -39,5 +39,5 @@ function PatientList({ school }: { school: string }) {
 
 ## Traps
 
-- A hook never starts a fetch during a server render, except with `suspense: true`. Load data in a loader (`@softistx/riva-react-router`) or `ensure` it before rendering.
+- A hook never starts a fetch during a server render, except with `useSuspenseQuery`. Load data in a loader (`@softistx/riva-react-router`) or `ensure` it before rendering.
 - `useQuery` observes: unmounting the last observer lets the entry be collected after `gcTime`.

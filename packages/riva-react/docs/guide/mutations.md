@@ -1,6 +1,6 @@
 # Mutations: `useMutation`
 
-> Most call sites read GraphQL or REST with the hooks of the adapters (`useGraphQL`, `useRest`: see the [resource hooks](./resource.md)). This page covers the hook over a definition, for settings several call sites share: see [Advanced: shared definitions](https://github.com/softistx/riva/blob/develop/packages/riva/docs/guide/shared-definitions.md).
+> Most call sites read GraphQL or REST with the hooks of the adapters (the `useQuery` of `@softistx/riva-graphql/react` and `@softistx/riva-rest/react`: see the [resource hooks](./resource.md)). This page covers the hook over a definition, for settings several call sites share: see [Advanced: shared definitions](https://github.com/softistx/riva/blob/develop/packages/riva/docs/guide/shared-definitions.md).
 
 `useMutation(def)` holds its status per hook instance. `mutate` resolves with the server data and rejects with the error (also in `error`); the mutation finishes even if the component unmounts, it only stops reporting. When runs overlap, the latest owns the state.
 
@@ -34,7 +34,7 @@ function Rename({ id }: { id: string }) {
 | `error` | The last error of the latest run. |
 | `reset()` | Back to `idle`, clears `data` and `error`. |
 
-`mutate` and `reset` keep their identity across renders (also from `idle` to `loading` to `success`). There is no `isPending`: read `status === 'loading'`. `useGraphQLMutation` and `useRestMutation` return the same shape (type `MutationResult`).
+`mutate` and `reset` keep their identity across renders (also from `idle` to `loading` to `success`). There is no `isPending`: read `status === 'loading'`. the `useMutation` of every package returns the same shape (type `MutationResult`).
 
 The definition's own options (`optimistic`, `updates`, `invalidates`, `cache`, `retry`) apply: see the core's [mutations guide](https://github.com/softistx/riva/blob/develop/packages/riva/docs/guide/mutations.md).
 

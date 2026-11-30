@@ -75,11 +75,11 @@ const closeFeed = added.subscribe((state) => console.log(state.status)); // open
 - Data and variables are typed from the document; the variables are optional when it has none.
 - Variables are a plain value, a riva signal or computed, or a function that reads signals (tracked: when what it reads changes, the key is derived again). Equal variables, however they were derived, are one key; a subscription does not reconnect for them.
 - `query` returns a `Resource` (`@softistx/riva/resource`): `state`, `subscribe` and awaitable. Options: `staleTime` (this call only), `enabled` (a boolean or tracked function; while false the variables function is not called), `keepPrevious` (default true) and `signal` (stops the wait of `await`). It is lazy: it fetches from its first subscriber or observed reader, never on a server, where `await` is the way to load.
-- A query selecting `@defer` or `@stream` renders progressively: `data` is there from the first part (`status: 'success'`, `isFetching: true` while parts are coming), each part updates it. `useQuery` from `@softistx/riva-react` also exposes `dataState` (`'streaming'`, then `'complete'`). No `for await` in the component: `useGraphQL(PROFILE_QUERY)` is enough. [Guide](./docs/guide/incremental.md).
+- A query selecting `@defer` or `@stream` renders progressively: `data` is there from the first part (`status: 'success'`, `isFetching: true` while parts are coming), each part updates it. `useQuery` from `@softistx/riva-react` (over a definition) also exposes `dataState` (`'streaming'`, then `'complete'`). No `for await` in the component: `useQuery(PROFILE_QUERY)` is enough. [Guide](./docs/guide/incremental.md).
 - A response with data **and** errors is the `error` state: `data` keeps the partial result and `error` is a `RivaGraphQLError` listing every error with its path. `await` rejects with it.
 - `mutate` and the `mutation` handle take `invalidates` (documents, definitions or `at(query, vars)`, marked stale once it succeeded) and `signal`. `mutation` makes a new handle at each call; its state follows the last call.
 - `subscribe` returns a stream resource (no `await`): `loading` until the first result, then `success` with the last one. Callbacks and `enabled` are optional. It needs a transport that can (a transport must not define `mutate`, which is how `withGraphQL()` tells a client from a transport): the `@softistx/graphql-client` one does (server-sent events, never reconnected). An error thrown by `next` (or by the cache merge) is raised outside the stream and ends it, never sent to `error`. With `normalized()` each result is merged into the entity cache; with another cache, or none, it only goes to `next`.
-- The definitions behind the calls are made once per riva, per document (never shared between rivas), under the id `graphql:<operation id>`: a hand-made `query(DOC)` on the same riva keeps its own entries (and cache). To share them, pass the definition itself: `riva.graphql.query(def, vars)` and `useGraphQL(def, vars)` use it as is (its own id), so a loader's `def.ensure(riva, vars)` and the component read one entry. `invalidates: [DOC]` marks the simple call's entries stale; `invalidates: [def]` marks the definition's entries, which a definition-based call reads. `invalidates` is an array (no function form), checked before the mutation runs.
+- The definitions behind the calls are made once per riva, per document (never shared between rivas), under the id `graphql:<operation id>`: a hand-made `query(DOC)` on the same riva keeps its own entries (and cache). To share them, pass the definition itself: `riva.graphql.query(def, vars)` and `useQuery(def, vars)` use it as is (its own id), so a loader's `def.ensure(riva, vars)` and the component read one entry. `invalidates: [DOC]` marks the simple call's entries stale; `invalidates: [def]` marks the definition's entries, which a definition-based call reads. `invalidates` is an array (no function form), checked before the mutation runs.
 - `withGraphQL(client, { cache: normalized() })` (from `/cache`) stores every call's data as entities, so queries that show one object stay in step. Selections must include `__typename`; a miss is a miss (the data is `undefined` and an observed query refetches). [Guide](./docs/guide/cache.md).
 - Definitions (`query()`, `mutation()`, `infinite()`) keep working on the same riva, for shared settings: [Shared definitions](https://github.com/softistx/riva/blob/develop/packages/riva/docs/guide/shared-definitions.md). The transport is installed by `withGraphQL(...)`; [guide](./docs/guide/transport.md), [simple API guide](./docs/guide/simple-api.md).
 
@@ -88,21 +88,21 @@ const closeFeed = added.subscribe((state) => console.log(state.status)); // open
 `@softistx/riva-graphql/react` calls the simple API from components, on the riva of the nearest `RivaProvider` (`react` and `@softistx/riva-react` are optional peers; the riva needs `createRiva({ graphql: withGraphQL(client) })`).
 
 ```tsx
-import { useGraphQL, useGraphQLMutation, useGraphQLSubscription } from '@softistx/riva-graphql/react';
+import { useQuery, useMutation, useSubscription, useSuspenseQuery } from '@softistx/riva-graphql/react';
 
 // BOOKS_QUERY, ADD_BOOK_MUTATION and BOOK_ADDED_SUBSCRIPTION are documents written with graphql(), as above.
 // Spinner and Failure are schematic: your own components.
 function Books({ first }: { first: number }) {
-	const books = useGraphQL(BOOKS_QUERY, { first });
-	const { mutate: add } = useGraphQLMutation(ADD_BOOK_MUTATION);
+	const books = useQuery(BOOKS_QUERY, { first });
+	const { mutate: add } = useMutation(ADD_BOOK_MUTATION);
 	if (books.status === 'loading') return <Spinner />;
 	if (books.status === 'error') return <Failure error={books.error} />; // books.data keeps a partial result
 	return <button onClick={() => add({ title: 'Dune' }, { invalidates: [BOOKS_QUERY] })}>{books.data.books.length}</button>;
 }
-// useGraphQL(def, vars) takes a query(DOC) definition: it shares its entry with a loader's def.ensure(riva, vars).
-// useGraphQL(DOC, vars, { suspense: true }) suspends and returns the success state.
-// The query hooks take a document or a definition; a mutation definition goes through useMutation(def) from @softistx/riva-react.
-// useGraphQLSubscription(BOOK_ADDED_SUBSCRIPTION, {}, { next(added) {} }) is loading, then the last message.
+// useQuery(def, vars) takes a query(DOC) definition: it shares its entry with a loader's def.ensure(riva, vars).
+// useSuspenseQuery(DOC, vars) suspends and returns the success state (`data` is defined).
+// The query hooks take a document or a definition; a mutation definition goes through useMutation(def) from @softistx/riva-react (import it under another name next to this one).
+// useSubscription(BOOK_ADDED_SUBSCRIPTION, {}, { next(added) {} }) is loading, then the last message.
 ```
 
 How the hooks behave:
@@ -111,13 +111,22 @@ How the hooks behave:
 - Variables are a plain value, a riva signal or computed, or a function. A function is evaluated at each render, so it follows props (`() => ({ id: props.id })`) as well as the signals it reads; a change of the result re-derives the key. Equal variables are one key. A signal or computed is keyed by identity: define it once (module level or `useMemo`), never inline in render.
 - A new key refetches and keeps the previous data as `placeholder` (`keepPrevious`, default true).
 - While `enabled` is false the status is `idle`, the variables function is not called and nothing is fetched.
-- `suspense: true` suspends until data and types the state as `success`. Any error, a response with partial data and errors included, goes to the nearest error boundary, and resetting the boundary refetches it by itself. `enabled` cannot be combined with `suspense` (a type error): a suspending hook has data or throws, it is never idle. A subscription cannot suspend.
-- Under `suspense` the fetch uses a `staleTime` of at least 1000 ms (your `staleTime`, else the riva's default, whichever is longer), so the data a Suspense render just fetched is not fetched again at mount.
+- `useSuspenseQuery(target, vars?, options?)` suspends until data and types the state as `success`. It takes `useQuery`'s arguments without `enabled` and `suspense` (both are type errors): a suspending hook has data or throws, it is never idle. Any error, a response with partial data and errors included, goes to the nearest error boundary, and resetting the boundary refetches it by itself. A subscription cannot suspend. The `suspense: true` option of `useQuery` still works but is deprecated: use `useSuspenseQuery`.
+- Under `useSuspenseQuery` the fetch uses a `staleTime` of at least 1000 ms (your `staleTime`, else the riva's default, whichever is longer), so the data a Suspense render just fetched is not fetched again at mount.
 
-The mutation hook returns `{ mutate, status, data, error, reset }`, the same shape as `useMutation` and `useRestMutation` (type `MutationResult`). `mutate` and `reset` keep their identity across renders; to react to a result, read `status` and `data`:
+The old names `useGraphQL`, `useGraphQLMutation` and `useGraphQLSubscription` stay as `@deprecated` aliases for one minor, then go. Before and after:
 
 ```tsx
-const { mutate, status } = useGraphQLMutation(ADD_BOOK_MUTATION);
+// before
+const books = useQuery(BOOKS_QUERY, { first }, { suspense: true }); // or useGraphQL(...)
+// after
+const books = useSuspenseQuery(BOOKS_QUERY, { first });
+```
+
+The mutation hook returns `{ mutate, status, data, error, reset }`, the same shape as `useMutation` of `@softistx/riva-react` and of the other adapter (type `MutationResult`). `mutate` and `reset` keep their identity across renders; to react to a result, read `status` and `data`:
+
+```tsx
+const { mutate, status } = useMutation(ADD_BOOK_MUTATION);
 <button onClick={() => mutate({ title: 'Dune' })}>Add</button>;
 useEffect(() => {
 	if (status === 'success') close();
@@ -210,7 +219,7 @@ When to prefer one, and how both live on one riva: [Advanced: shared definitions
 | `@softistx/riva-graphql/infinite` | `infinite` | Imports `@softistx/riva/infinite`. |
 | `@softistx/riva-graphql/cache` | `normalized` | Imports `@softistx/riva/entities`; no `graphql` value import. |
 | `@softistx/riva-graphql/bff` | `bffTransport` | Browser; imports `@softistx/riva/ssr` only. |
-| `@softistx/riva-graphql/react` | `useGraphQL`, `useGraphQLMutation`, `useGraphQLSubscription` (types `UseGraphQLOptions`, `MutationResult` re-exported from `@softistx/riva-react/resource`) | Optional peers `react` and `@softistx/riva-react`. |
+| `@softistx/riva-graphql/react` | `useQuery`, `useMutation`, `useSubscription`, `useSuspenseQuery` (types `UseQueryOptions`, `UseSuspenseQueryOptions`, `MutationResult` re-exported from `@softistx/riva-react/resource`); the deprecated `useGraphQL`, `useGraphQLMutation`, `useGraphQLSubscription`, `UseGraphQLOptions` | Optional peers `react` and `@softistx/riva-react`. |
 | `@softistx/riva-graphql/server` | `allowlist` | Server only; needs `graphql`. |
 | `@softistx/riva-graphql/codegen` | `buildAllowlist`, `writeAllowlist` | Node and codegen only; needs `graphql`. |
 

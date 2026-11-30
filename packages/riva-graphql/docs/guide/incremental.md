@@ -7,12 +7,12 @@ A query that selects `@defer` or `@stream` renders progressively. The fast field
 ## Example
 
 ```tsx
-import { useGraphQL } from '@softistx/riva-graphql/react';
+import { useQuery } from '@softistx/riva-graphql/react';
 import { PROFILE_QUERY } from './graphql';
 
 // query Profile { me { __typename id name ... @defer { posts { __typename id title } } } }
 export function Profile() {
-	const profile = useGraphQL(PROFILE_QUERY);
+	const profile = useQuery(PROFILE_QUERY);
 	if (profile.status !== 'success') return <p>Loading</p>;
 	const { me } = profile.data; // there from the first part
 	return (
@@ -53,7 +53,7 @@ export function Profile() {
 }
 ```
 
-A resource (`useGraphQL`, `riva.graphql.query(PROFILE_QUERY).state`) shows the stream as `success` with `isFetching: true` and has no `dataState`.
+A resource (`useQuery`, `riva.graphql.query(PROFILE_QUERY).state`) shows the stream as `success` with `isFetching: true` and has no `dataState`.
 
 ## The state while parts arrive
 
@@ -74,7 +74,7 @@ A failure that cuts the stream leaves the parts that arrived in `data`, with `st
 
 ## Suspense
 
-With `suspense: true` (`useQuery`) or `useGraphQL(DOC, vars, { suspense: true })`, the component suspends until the first part, then renders. Later parts update it without suspending again. On the server it waits for the whole result, so what it renders and dehydrates is complete.
+With `useSuspenseQuery(DOC, vars)` (or the deprecated `suspense: true` option of `useQuery`), the component suspends until the first part, then renders. Later parts update it without suspending again. On the server it waits for the whole result, so what it renders and dehydrates is complete.
 
 ## With `normalized()`
 

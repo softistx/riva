@@ -43,7 +43,7 @@ then `riva.graphql.query(DOC, vars)` and `riva.rest.get(path, input)`.
 | `createRiva`, signals, computeds, effects, errors | `@softistx/riva` |
 | GraphQL as calls: `riva.graphql.query / mutate / mutation / subscribe` | `@softistx/riva-graphql` (`withGraphQL(client)`) |
 | REST as calls: `riva.rest.get / mutation / post / put / patch / delete` | `@softistx/riva-rest` (`withRest(api)` or `withRest({ baseUrl })`) |
-| The calls as hooks in components | `@softistx/riva-graphql/react` (`useGraphQL`), `@softistx/riva-rest/react` (`useRest`), over `@softistx/riva-react` |
+| The calls as hooks in components | `@softistx/riva-graphql/react` (`useQuery`, `useMutation`, `useSubscription`, `useSuspenseQuery`), `@softistx/riva-rest/react` (`useQuery`, `useMutation`, `useSuspenseQuery`), over `@softistx/riva-react`; the old `useGraphQL*` and `useRest*` names are deprecated aliases |
 | A reactive, awaitable resource of your own (a hook over it) | `@softistx/riva/resource`, `@softistx/riva-react/resource` |
 | React: provider, `useRiva`, signals | `@softistx/riva-react` |
 | React Router 8: one riva per request, SSR hydration, `/_data`, revalidation | `@softistx/riva-react-router` (`/server`) |
@@ -71,8 +71,9 @@ The peers each package adds, with their ranges, are in
 3. Call it: `await riva.graphql.query(DOC, vars)` for the data, the same call
    without `await` for a reactive resource, `riva.graphql.mutate(DOC, vars,
    { invalidates: [PATIENTS_QUERY] })` for a write, `riva.rest.get(path, input)`
-   for REST. In components use `useGraphQL`, `useGraphQLMutation`,
-   `useRest(path, input)`; every mutation hook returns
+   for REST. In components use the adapters' `useQuery(DOC, vars)`, `useMutation(DOC)`,
+   `useQuery(path, input)` and `useSuspenseQuery` (to suspend; the `suspense: true`
+   option is deprecated); every mutation hook returns
    `{ mutate, status, data, error, reset }` (`status === 'loading'`, no `isPending`).
 4. In a React Router 8 app, add `rivaMiddleware({ create })` on the root
    route and `RivaRouterProvider riva={...}` in the root component; loaders
@@ -113,10 +114,10 @@ The peers each package adds, with their ranges, are in
   an explicit `staleTime`, 0 included, always wins.
 - A document passed to the simple API and a definition are separate cache
   entries: a loader and its component use the same kind
-  (`riva.graphql.query(DOC)` with `useGraphQL(DOC)`, `def.ensure` with
-  `useQuery(def)`), or pass the definition to the simple API
-  (`riva.graphql.query(def, vars)`, `useGraphQL(def, vars)`,
-  `riva.rest.get(def, input)`, `useRest(def, input)`) so both share one
+  (`riva.graphql.query(DOC)` with `useQuery(DOC)`, `def.ensure` with
+  riva-react's `useQuery(def)`), or pass the definition to the simple API
+  (`riva.graphql.query(def, vars)`, `useQuery(def, vars)`,
+  `riva.rest.get(def, input)`, `useQuery(def, input)`) so both share one
   entry. A mutation's `invalidates` names the kind it means (`[DOC]` or `[def]`).
 - `rivaOf(context)` returns the base `Riva`: cast it once to the app's riva
   type to get `riva.graphql` typed.

@@ -11,7 +11,7 @@ Await the data in the loader, read it in the component. The loader fetches on th
 ```tsx
 // app/patients.tsx
 import { riva, rivaOf } from '@softistx/riva-react-router';
-import { useGraphQL } from '@softistx/riva-graphql/react';
+import { useQuery } from '@softistx/riva-graphql/react';
 import { PATIENTS_QUERY } from './graphql'; // schematic: your document
 import type { Route } from './+types/patients';
 
@@ -21,15 +21,15 @@ export async function loader({ context, params }: Route.LoaderArgs) {
 }
 
 export default function Patients({ params }: Route.ComponentProps) {
-	const patients = useGraphQL(PATIENTS_QUERY, { school: params.school });
+	const patients = useQuery(PATIENTS_QUERY, { school: params.school });
 	if (patients.status !== 'success') return null;
 	return <ul>{patients.data.patients.map((p) => <li key={p.id}>{p.name}</li>)}</ul>;
 }
 ```
 
-With a definition (`const patients = query(PATIENTS_QUERY)`), the loader awaits `patients.ensure(rivaOf(context), { school: params.school })` and the component calls `useGraphQL(patients, { school: params.school })`: both read one entry.
+With a definition (`const patients = query(PATIENTS_QUERY)`), the loader awaits `patients.ensure(rivaOf(context), { school: params.school })` and the component calls `useQuery(patients, { school: params.school })`: both read one entry.
 
-With REST the loader awaits `rivaOf(context).rest.get('/patients/{id}', { param: { id: params.id } })` and the component calls `useRest` of `@softistx/riva-rest/react`.
+With REST the loader awaits `rivaOf(context).rest.get('/patients/{id}', { param: { id: params.id } })` and the component calls `useQuery` of `@softistx/riva-rest/react`.
 
 Several reads in one loader run together:
 
@@ -66,7 +66,7 @@ The provider hydrates each match's `~riva` once. The first render is seeded befo
 - Every loader that needs the data may return `riva(context)`: the first call of a request holds the whole riva, a later one only the entries and signals not sent yet or changed since, so nothing is repeated in the hydration payload or a `.data` revalidation.
 - Only loaders that return `riva(context)` feed the provider.
 - The ambient scope (`mySignal.get()` resolving to the request's riva, also after an `await`) works only inside the `next` that `rivaMiddleware` runs: loaders, actions and the code they call. Outside it (an earlier middleware, a module scope), use `rivaOf(context)`.
-- The loader and the component use the same kind of entry: a loader that awaits `riva.graphql.query(DOC)` is read by `useGraphQL(DOC)`, not by `useQuery(def)`. To mix them, pass the definition to the simple call or hook (`riva.graphql.query(def, vars)`, `useGraphQL(def, vars)`, `riva.rest.get(def, input)`, `useRest(def, input)`): a loader's `def.ensure(riva, vars)` and the component then share one entry.
+- The loader and the component use the same kind of entry: a loader that awaits `riva.graphql.query(DOC)` is read by the adapter's `useQuery(DOC)`, not by `useQuery(def)` of `@softistx/riva-react`. To mix them, pass the definition to the simple call or hook (`riva.graphql.query(def, vars)`, `useQuery(def, vars)`, `riva.rest.get(def, input)`, `useQuery(def, input)`): a loader's `def.ensure(riva, vars)` and the component then share one entry.
 - Errors travel as codes: a failed query rehydrates as its class (`instanceof RivaRequestError` holds) with an empty message.
 - Data that refetches right after hydration: see [troubleshooting](../troubleshooting.md).
 
