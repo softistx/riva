@@ -1,5 +1,14 @@
 # @softistx/riva-react-router
 
+## 0.13.1
+
+### Patch Changes
+
+- [#151](https://github.com/softistx/riva/pull/151) [`e97bb1f`](https://github.com/softistx/riva/commit/e97bb1f227390e683fc885ff94aa37c21d058ac8) Thanks [@SteveGT96](https://github.com/SteveGT96)! - Widen the optional `@softistx/alxia-react-router` peer range to also accept `^0.87.0`, `^0.88.0` and `^0.89.0`, keeping the older ranges.
+- Updated dependencies []:
+  - @softistx/riva@0.13.1
+  - @softistx/riva-react@0.13.1
+
 ## 0.13.0
 
 ### Minor Changes

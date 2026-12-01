@@ -1,5 +1,13 @@
 # @softistx/riva-rest
 
+## 0.13.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @softistx/riva@0.13.1
+  - @softistx/riva-react@0.13.1
+
 ## 0.13.0
 
 ### Minor Changes
