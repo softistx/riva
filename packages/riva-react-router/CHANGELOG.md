@@ -1,5 +1,14 @@
 # @softistx/riva-react-router
 
+## 0.13.2
+
+### Patch Changes
+
+- [#154](https://github.com/softistx/riva/pull/154) [`661e93b`](https://github.com/softistx/riva/commit/661e93b64731c9868519327a302b61f3c910b562) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The optional `@softistx/alxia-react-router` peer is now `>=0.83.1 <1.0.0`, so every 0.x minor (0.90, 0.91, 0.92 and later) installs without a peer warning. riva-react-router never imports alxia, so an alxia minor cannot break it.
+- Updated dependencies []:
+  - @softistx/riva@0.13.2
+  - @softistx/riva-react@0.13.2
+
 ## 0.13.1
 
 ### Patch Changes
