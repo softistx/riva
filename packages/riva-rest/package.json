@@ -66,8 +66,8 @@
 	},
 	"devDependencies": {
 		"@happy-dom/global-registrator": "^21.0.4",
-		"@softistx/httpyz": "^0.6.1",
-		"@softistx/openapi-httpyz": "^0.4.1",
+		"@softistx/httpyz": "^0.6.2",
+		"@softistx/openapi-httpyz": "^0.4.2",
 		"@softistx/riva": "workspace:*",
 		"@softistx/riva-react": "workspace:*",
 		"@types/bun": "^1.4.5",
