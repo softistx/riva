@@ -79,7 +79,7 @@
 		"@graphql-codegen/client-preset": "^7.0.1",
 		"@graphql-typed-document-node/core": "^3.2.0",
 		"@happy-dom/global-registrator": "^21.0.4",
-		"@softistx/graphql-client": "^0.13.0",
+		"@softistx/graphql-client": "^0.13.1",
 		"@softistx/riva": "workspace:*",
 		"@softistx/riva-react": "workspace:*",
 		"@types/bun": "^1.4.5",
