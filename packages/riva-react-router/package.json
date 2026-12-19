@@ -52,19 +52,19 @@
 		"typecheck": "bun check"
 	},
 	"devDependencies": {
-		"@graphql-typed-document-node/core": "^3.2.0",
+		"@graphql-typed-document-node/core": "^3.3.0",
 		"@happy-dom/global-registrator": "^21.0.4",
 		"@softistx/riva": "workspace:*",
 		"@softistx/riva-graphql": "workspace:*",
 		"@softistx/riva-react": "workspace:*",
 		"@softistx/riva-rest": "workspace:*",
-		"@types/bun": "^1.4.5",
-		"@types/react": "^19.3.3",
+		"@types/bun": "^1.5.0",
+		"@types/react": "^19.3.4",
 		"@types/react-dom": "^19.0.0",
 		"graphql": "^17.0.0",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0",
-		"react-router": "^8.5.3"
+		"react-router": "^8.5.5"
 	},
 	"peerDependencies": {
 		"@softistx/riva": "^0.13.2",
