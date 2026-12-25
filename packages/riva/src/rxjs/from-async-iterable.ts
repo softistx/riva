@@ -2,8 +2,7 @@ import { Observable } from 'rxjs';
 
 /** An async iterable, or a factory that gets a signal aborted when the subscriber leaves. */
 export type AsyncSource<T> =
-	| AsyncIterable<T>
-	| ((signal: AbortSignal) => AsyncIterable<T>);
+	AsyncIterable<T> | ((signal: AbortSignal) => AsyncIterable<T>);
 
 /**
  * A cold Observable over an async iterable (a GraphQL subscription, for one).
