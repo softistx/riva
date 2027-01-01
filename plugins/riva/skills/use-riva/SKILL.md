@@ -1,16 +1,10 @@
 ---
 name: use-riva
 description: >-
-  Wire and use @softistx/riva and its adapters in an application: pick the
-  package and subpath by need (the simple API riva.graphql and riva.rest,
-  their React hooks, signals, stores, SSR, React Router, shared definitions
-  for polling, optimistic updates and infinite lists), install the right
-  peers, and respect the invariants (one Riva per request, derived keys,
-  errors defined in the core, the SSR scope guard). This is the index: the
-  packages ship the detail. Use when an app depends on any @softistx/riva*
-  package; when it reads GraphQL or REST data, adds a mutation, an
-  optimistic update, a store, a /_data route or SSR hydration; or when an
-  error mentions riva, RivaError, RIVA_SCOPE or RIVA_CACHE.
+  Wire @softistx/riva* data libraries. Use when an app depends on one, reads
+  GraphQL or REST data, adds a mutation, optimistic update, infinite list,
+  polling, store, /_data route or SSR hydration, or on an error mentioning
+  riva, RivaError, RIVA_SCOPE or RIVA_CACHE.
 ---
 
 # Skill: Use the riva packages
